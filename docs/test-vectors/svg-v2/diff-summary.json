@@ -1,0 +1,11 @@
+{
+ "date": "2026-11-10",
+ "engineCases": 47000,
+ "mutants": 100000,
+ "total": 147692,
+ "accepted": 58547,
+ "disagreements": 0,
+ "j4V1AcceptsV2Rejects": 175,
+ "j4ErrorTextDiffers": 2211,
+ "seconds": 28
+}

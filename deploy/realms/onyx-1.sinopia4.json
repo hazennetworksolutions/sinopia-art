@@ -1,0 +1,829 @@
+{
+  "schema": "sinopia-deploy/1",
+  "about": "Deploy profile of the sinopia4 set on Onyx (data only: package waves, path prefixes, config.gno values, engines, bootstrap op order). Read by the operator's deploy tool, which is not part of this snapshot. Key names are placeholders; addresses are the public on-chain accounts.",
+  "chainId": "onyx-1",
+  "set": "sinopia4",
+  "stage": "rehearsal",
+  "frontendProfile": "deploy/chains/onyx-1.sinopia4.json",
+  "rpc": [
+    "https://gnoland-onyx-rpc.hazennetworksolutions.com",
+    "https://rpc.onyx.testnets.gno.land"
+  ],
+  "gasPrice": {
+    "ugnot": 1,
+    "gas": 1000
+  },
+  "feePct": 105,
+  "storagePriceUgnot": 100,
+  "enableTimeoutS": 7200,
+  "source": {
+    "ns": "g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06",
+    "p": "sinopia",
+    "r": "sinopia"
+  },
+  "target": {
+    "ns": "g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06",
+    "p": "sinopia4",
+    "r": "sinopia4"
+  },
+  "keys": {
+    "deployer": {
+      "key": "<deployer-key>",
+      "address": "g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06",
+      "note": "namespace owner; addpkg + bootstrap admin (core config.gno admin)"
+    },
+    "admin": {
+      "key": "<admin-key>",
+      "address": "g1ryl5mufrlaa27reqkkd9sm7r64q2s5pdsr93m5",
+      "multisig": true,
+      "note": "2/3 multisig of three member keys, created 2026-11-10 for the rehearsal (K-3)",
+      "members": [
+        "<admin-member-1>",
+        "<admin-member-2>",
+        "<admin-member-3>"
+      ]
+    },
+    "treasury": {
+      "key": "<treasury-key>",
+      "address": "g1rq2g0fmd0e0v0myz677ju3t68g46kan3r96lls",
+      "note": "created 2026-11-10 (rehearsal)"
+    },
+    "author": {
+      "key": "<author-key>",
+      "address": "g1nm8kd8hsmp6pr7mudj2c3y2hnmnl8awx7vcz4m",
+      "note": "engine author of the six engines + upload; created 2026-11-10 (rehearsal)"
+    },
+    "beacon": {
+      "key": "<beacon-key>",
+      "address": "g16uxvhft573ce8x78jrqucc7y3m7ht87c82jnjz",
+      "note": "sinopia4's own beacon account (created 2026-11-10), separate from the sinopia3 beacon so two signers never race on one account sequence"
+    },
+    "keeper": {
+      "key": "<keeper-key>",
+      "address": "",
+      "note": "drand keeper, wave 4 only (optional R7)"
+    }
+  },
+  "config": {
+    "about": "config.gno rewrite, two forms. (1) assign: the unique line `<name> = …` (or the unique line containing `match`) in that package gets its last literal (string, else integer) replaced. (2) markers: a line ending in `// stage:<key>` gets values[<key>]. Refs: @keys.<role>, @pkg:<dir>, @fp:<engine>. Convention for WP-C/E/F: docs/mainnet/wp-h-notes.md. Adapter authors are set by their `// stage:engineAuthor` markers (WP-E/F config.gno), no assign needed.",
+    "values": {
+      "admin": "@keys.deployer",
+      "treasury": "@keys.treasury",
+      "engineAuthor": "@keys.author",
+      "fp.upload": "@fp:upload",
+      "chainId": "onyx-1"
+    },
+    "assign": [
+      {
+        "dir": "r/core",
+        "file": "config.gno",
+        "name": "initialAdmin",
+        "value": "@keys.deployer",
+        "about": "bootstrap admin = deployer (§5.4)"
+      },
+      {
+        "dir": "r/core",
+        "file": "config.gno",
+        "name": "initialTreasury",
+        "value": "@keys.treasury"
+      },
+      {
+        "dir": "r/core",
+        "file": "config.gno",
+        "name": "platformAuthor",
+        "value": "@keys.author",
+        "about": "reserved-fingerprint author"
+      },
+      {
+        "dir": "r/core",
+        "file": "config.gno",
+        "match": "{\"upload\",",
+        "value": "@fp:upload",
+        "about": "WP-F v2 card fingerprint"
+      },
+      {
+        "dir": "r/engines/genesis",
+        "name": "AuthorFeeBps",
+        "value": "0",
+        "about": "guard: equals the source value in config.gno (decision §6-4: genesis 0 %, showcase 1 %)"
+      },
+      {
+        "dir": "r/engines/kilim",
+        "name": "AuthorFeeBps",
+        "value": "100",
+        "about": "guard: equals the source value in config.gno (decision §6-4: genesis 0 %, showcase 1 %)"
+      },
+      {
+        "dir": "r/engines/giornate",
+        "name": "AuthorFeeBps",
+        "value": "100",
+        "about": "guard: equals the source value in config.gno (decision §6-4: genesis 0 %, showcase 1 %)"
+      }
+    ]
+  },
+  "externalImports": [
+    "gno.land/p/nt/avl/v0",
+    "gno.land/p/nt/grc721/v0",
+    "gno.land/p/nt/grc721/royalty/v0",
+    "gno.land/p/nt/markdown/sanitize/v0",
+    "gno.land/p/nt/seqid/v0",
+    "gno.land/p/nt/ufmt/v0",
+    "gno.land/r/sys/users",
+    "gno.land/r/sys/validators/v2"
+  ],
+  "engines": {
+    "genesis": {
+      "art": "p/art/genesis/v1",
+      "adapter": "r/engines/genesis",
+      "fingerprint": "a9eb40c4aef4fa3d80adcccc28db007ce93f0728a5b07c3805a42777fef4e8c9",
+      "registerGas": 200000000,
+      "reserved": true,
+      "wave": 1,
+      "policy": "closed"
+    },
+    "kilim": {
+      "art": "p/art/kilim/v1",
+      "adapter": "r/engines/kilim",
+      "fingerprint": "a50693874cf408b5c24c306785bab1732af0d818952c9f8f892e19cc75bdebff",
+      "registerGas": 650000000,
+      "reserved": true,
+      "wave": 2,
+      "policy": "closed"
+    },
+    "strata": {
+      "art": "p/art/strata/v1",
+      "adapter": "r/engines/strata",
+      "fingerprint": "6b96256a0111a9508048e8226c0ba87435be040aedbfe407485b3391d46b84af",
+      "registerGas": 700000000,
+      "reserved": true,
+      "wave": 2,
+      "deploy": false,
+      "policy": "closed"
+    },
+    "rubrica": {
+      "art": "p/art/rubrica/v1",
+      "adapter": "r/engines/rubrica",
+      "fingerprint": "5565972025909a38ddc9e3e19dbcd1bbc7c1be3f8fe537ea98921b4f90650d04",
+      "registerGas": 850000000,
+      "reserved": true,
+      "wave": 2,
+      "deploy": false,
+      "policy": "closed"
+    },
+    "cantiere": {
+      "art": "p/art/cantiere/v1",
+      "adapter": "r/engines/cantiere",
+      "fingerprint": "69902dba328df77cea56dc6635c1489f61bf386f108a6600df0eb8a0e08f8d76",
+      "registerGas": 400000000,
+      "reserved": true,
+      "wave": 2,
+      "deploy": false,
+      "policy": "closed"
+    },
+    "giornate": {
+      "art": "p/art/giornate/v1",
+      "adapter": "r/engines/giornate",
+      "fingerprint": "44ec27ea29c5a7c38ac90e73de6be96ddd8d3a93e6741275719d5d9a68fa0e2e",
+      "registerGas": 450000000,
+      "reserved": true,
+      "wave": 2,
+      "policy": "closed"
+    },
+    "upload": {
+      "adapter": "r/engines/upload",
+      "fingerprint": "0e414b46db68c64891aadfb4e1fc18ef63d9711907538b659b61b41c7d34efd1",
+      "fingerprintV1": "a5342e885d387f8e07dcdb7d815bb78a7bba34cc5afbc66961328c90926df350",
+      "registerGas": 80000000,
+      "reserved": true,
+      "wave": 3,
+      "fingerprintNote": "sha256 of the v2 card (engines/upload render.gno cardSVG = upload.CardFingerprint); no path text, same on every chain",
+      "policy": "open"
+    },
+    "kilimv2": {
+      "art": "p/art/kilim/v2",
+      "adapter": "r/engines/kilimv2",
+      "fingerprint": "13ef738418a6f8e586c48431f2e58d0963f7f6efabc98bc74f5400806e4449d6",
+      "registerGas": 300000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 176.0M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "stratav2": {
+      "art": "p/art/strata/v2",
+      "adapter": "r/engines/stratav2",
+      "fingerprint": "93c92a8bf12fcdb8ff28c1897c00c6a61806d489cbd48e81aa27ca76076f4f41",
+      "registerGas": 300000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 178.7M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "rubricav2": {
+      "art": "p/art/rubrica/v2",
+      "adapter": "r/engines/rubricav2",
+      "fingerprint": "94976a6b2ff033d26c685fca5ad8a0feb1023b795a7af7cf84fd6c2d7733959f",
+      "registerGas": 240000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 138.4M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "cantierev2": {
+      "art": "p/art/cantiere/v2",
+      "adapter": "r/engines/cantierev2",
+      "fingerprint": "4f16ecd23307b6f08a518d36adf908cb7d7999d1cb4d62c5cc68ce9b4d4a2c1c",
+      "registerGas": 290000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 170.3M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "giornatev2": {
+      "art": "p/art/giornate/v2",
+      "adapter": "r/engines/giornatev2",
+      "fingerprint": "d4e4e9e530cc25a7ecaba21bc44444cd7958b112d6981a7b094883257321f3b1",
+      "registerGas": 120000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 56.8M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "sima": {
+      "art": "p/art/sima/v1",
+      "adapter": "r/engines/sima",
+      "fingerprint": "bbc39e8daf3e8c4501ebb1130b7990d7151b52d4623e2ca3de9eaf2f6633f7cc",
+      "registerGas": 80000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 29.1M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "ebru": {
+      "art": "p/art/ebru/v1",
+      "adapter": "r/engines/ebru",
+      "fingerprint": "bb69fb3b0400d4e15156f9feeb400ffa882c1143872e4278c7f4fc254699c6d8",
+      "registerGas": 400000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 227.5M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain"
+    },
+    "cinar": {
+      "art": "p/art/cinar/v1",
+      "adapter": "r/engines/cinar",
+      "fingerprint": "95d4922c9f9cdb02ab96e88c1628deb179ebb8d327054ab64d12040b38c00e83",
+      "registerGas": 200000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 83.0M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain",
+      "note": "living; season calendar anchored to gnoland-1 heights (CINAR_CALENDAR_OFFSET), so on Onyx the seasons are offset from the real calendar"
+    },
+    "pafta": {
+      "art": "p/art/pafta/v1",
+      "adapter": "r/engines/pafta",
+      "fingerprint": "ecba9be924f2f04fa5d4e05f9b87d32fb5547208b05d8ca36c0fa2ece9a0c4d7",
+      "registerGas": 450000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 270.8M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain",
+      "launch": {
+        "mode": "reveal",
+        "useBeacon": true,
+        "maxSupply": 256
+      },
+      "launchNote": "core-final round (2026-11-12): Pafta's GateLaunch (engine.LaunchGate) sees the mode and refuses an open launch, CheckLaunch refuses any supply but 256; the beacon is the profile's rule. deploy-chain.sh check still verifies every Pafta collection, e2e-onyx.sh engine pafta launches only this way, the mint UI should preset both (docs/engines/pafta.md)"
+    },
+    "katman": {
+      "art": "p/art/katman/v1",
+      "adapter": "r/engines/katman",
+      "fingerprint": "f8418846a3c0632a7e89b9728127effb4567ee3523067f265ee50d7c191345ef",
+      "registerGas": 60000000,
+      "reserved": true,
+      "wave": 5,
+      "policy": "closed",
+      "registerGasNote": "test VM 18.7M (eng-int, reservation path); max(notes, 1.5x + 30M), hypothesis until measured on chain",
+      "note": "signature engine (closed since 2026-12-02; was an open tool engine); its adapter imports r/assets/v1 (wave 3), so it is the last package of wave 5; engine licence CC-BY-NC-4.0, a kit's art belongs to its artist"
+    }
+  },
+  "waves": [
+    {
+      "id": 1,
+      "name": "core",
+      "core": true,
+      "about": "10 packages; the frozen set on mainnet (§5.2). Dependency order.",
+      "packages": [
+        {
+          "dir": "p/types/v2",
+          "gas": 14000000,
+          "deposit": 5000000,
+          "owner": "WP-C"
+        },
+        {
+          "dir": "p/safe/v2",
+          "gas": 115000000,
+          "deposit": 20000000,
+          "owner": "WP-A"
+        },
+        {
+          "dir": "p/engine/v2",
+          "gas": 36000000,
+          "deposit": 8000000,
+          "owner": "WP-C"
+        },
+        {
+          "dir": "p/art/genesis/v1",
+          "gas": 25000000,
+          "deposit": 10000000,
+          "owner": "WP-E"
+        },
+        {
+          "dir": "r/core",
+          "gas": 290000000,
+          "deposit": 50000000,
+          "owner": "WP-C"
+        },
+        {
+          "dir": "r/engines/genesis",
+          "gas": 8000000,
+          "deposit": 5000000,
+          "owner": "WP-E"
+        },
+        {
+          "dir": "r/mint/v1",
+          "gas": 35000000,
+          "deposit": 15000000,
+          "owner": "WP-D"
+        },
+        {
+          "dir": "r/market/v1",
+          "gas": 35000000,
+          "deposit": 15000000,
+          "owner": "WP-D"
+        },
+        {
+          "dir": "r/reader",
+          "gas": 21000000,
+          "deposit": 10000000,
+          "owner": "WP-D",
+          "private": true
+        },
+        {
+          "dir": "r/gallery",
+          "gas": 25000000,
+          "deposit": 10000000,
+          "owner": "WP-D",
+          "private": true
+        }
+      ],
+      "after": [
+        {
+          "register": "genesis"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "engines",
+      "about": "Rehearsal: kilim + giornate (cheapest and largest SVG). Mainnet: all five. Art p/ right before its adapter; Register + Claim at the adapter's enable.",
+      "packages": [
+        {
+          "dir": "p/art/kilim/v1",
+          "gas": 80000000,
+          "deposit": 30000000,
+          "owner": "WP-E"
+        },
+        {
+          "dir": "r/engines/kilim",
+          "gas": 12000000,
+          "deposit": 5000000,
+          "owner": "WP-E"
+        },
+        {
+          "dir": "p/art/giornate/v1",
+          "gas": 90000000,
+          "deposit": 30000000,
+          "owner": "WP-E"
+        },
+        {
+          "dir": "r/engines/giornate",
+          "gas": 12000000,
+          "deposit": 5000000,
+          "owner": "WP-E"
+        }
+      ],
+      "after": [
+        {
+          "register": "kilim"
+        },
+        {
+          "register": "giornate"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "uploads",
+      "about": "uploads v2 (WP-F). reader/gallery read through core only (M-30), so no redeploy of them.",
+      "packages": [
+        {
+          "dir": "p/media/v2",
+          "gas": 40000000,
+          "deposit": 30000000,
+          "owner": "WP-F"
+        },
+        {
+          "dir": "r/assets/v1",
+          "gas": 80000000,
+          "deposit": 30000000,
+          "owner": "WP-F"
+        },
+        {
+          "dir": "r/engines/upload",
+          "gas": 75000000,
+          "deposit": 30000000,
+          "owner": "WP-F"
+        }
+      ],
+      "after": [
+        {
+          "register": "upload"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "drand",
+      "optional": true,
+      "about": "Optional R7. Copy of gnolang/gno#6268 p/drand/v0 under the set's p/ prefix + the provider; randomness.add is timelocked (not part of bootstrap).",
+      "packages": [
+        {
+          "dir": "p/drand/v0",
+          "gas": 45000000,
+          "deposit": 10000000,
+          "owner": "WP-G"
+        },
+        {
+          "dir": "r/randomness/drand",
+          "gas": 30000000,
+          "deposit": 10000000,
+          "owner": "WP-G"
+        }
+      ],
+      "after": [
+        {
+          "call": "r/randomness/drand",
+          "func": "Register",
+          "by": "deployer",
+          "gas": 20000000
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "engines v2",
+      "about": "The v2 signature engines and the new engines (docs/engines/integration-2026-11.md). Art p/ right before its adapter; Katman last (its adapter imports r/assets/v1 from wave 3; E-WAVE refuses an earlier wave). Every fingerprint is in core's in-source reserved table, so the order needs no race protection. gas = 2k/B of staged source, deposit ceiling = 4x source x storage price (hypothesis until measured).",
+      "packages": [
+        {
+          "dir": "p/art/kilim/v2",
+          "gas": 70000000,
+          "deposit": 15000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/kilimv2",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/strata/v2",
+          "gas": 85000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/stratav2",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/rubrica/v2",
+          "gas": 80000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/rubricav2",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/cantiere/v2",
+          "gas": 90000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/cantierev2",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/giornate/v2",
+          "gas": 85000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/giornatev2",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/sima/v1",
+          "gas": 70000000,
+          "deposit": 15000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/sima",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/ebru/v1",
+          "gas": 75000000,
+          "deposit": 15000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/ebru",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/cinar/v1",
+          "gas": 80000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/cinar",
+          "gas": 10000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/pafta/v1",
+          "gas": 95000000,
+          "deposit": 20000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/pafta",
+          "gas": 20000000,
+          "deposit": 5000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "p/art/katman/v1",
+          "gas": 50000000,
+          "deposit": 10000000,
+          "owner": "ENG-INT"
+        },
+        {
+          "dir": "r/engines/katman",
+          "gas": 30000000,
+          "deposit": 10000000,
+          "owner": "ENG-INT"
+        }
+      ],
+      "after": [
+        {
+          "register": "kilimv2"
+        },
+        {
+          "register": "stratav2"
+        },
+        {
+          "register": "rubricav2"
+        },
+        {
+          "register": "cantierev2"
+        },
+        {
+          "register": "giornatev2"
+        },
+        {
+          "register": "sima"
+        },
+        {
+          "register": "ebru"
+        },
+        {
+          "register": "cinar"
+        },
+        {
+          "register": "pafta"
+        },
+        {
+          "register": "katman"
+        }
+      ]
+    }
+  ],
+  "coreApi": {
+    "about": "Reads the tools use, from docs/mainnet/wp-c-api.md (core API final 2026-11-12, core-final round).",
+    "version": "Version()",
+    "expectedVersion": "sinopia-core/4",
+    "pendingOps": "PendingOps(0, 50)",
+    "engines": "Engines({off}, 50)",
+    "enginesByFp": "EnginesByFingerprint(\"{fp}\", 0, 50)",
+    "reserved": "ReservedFingerprints()",
+    "deniedPayees": "DeniedPayees(0, 50)",
+    "register": {
+      "func": "Register",
+      "args": [],
+      "about": "WP-E/F adapters: Register(cur) signed by the author key; core.RegisterEngine(cur, impl, \"\") (reserved fp, salt \"\")"
+    },
+    "unclaimedHoldBlocks": 24400,
+    "enginePolicy": {
+      "func": "SetEnginePolicy",
+      "read": "EnginePolicy(\"{id}\")",
+      "about": "I-19 (docs/mainnet/engine-access-policy.md): every registration starts closed; register() sets engines.<name>.policy with the author key right after ClaimEngine when it differs"
+    },
+    "collectionsByEngine": "CollectionsByEngine(\"{id}\", {off}, 50)",
+    "firstOwner": "FirstOwner(\"{cid}\", \"{tid}\")",
+    "soulboundKey": "soulbound"
+  },
+  "bootstrap": {
+    "about": "§5.7 step 9, rehearsed in R2. No collection may exist (ops would wait 48,800 blocks). minter.add is executed LAST, in the admin multisig's first tx together with AcceptAdmin (one ceremony). payee.deny is not needed at bootstrap: wp-c-api.md §8 puts assets/v1, engines/*, randomness/drand, offers/v1, mint/v2, market/v2 in core's static deny list (check verifies DeniedPayees).",
+    "requireNoCollections": true,
+    "steps": [
+      {
+        "op": "fee.create",
+        "arg": "1000000",
+        "done": {
+          "read": "Fees()",
+          "field": "createFee",
+          "eq": 1000000
+        }
+      },
+      {
+        "op": "fee.primary",
+        "arg": "250",
+        "done": {
+          "read": "Fees()",
+          "field": "primaryBps",
+          "eq": 250
+        }
+      },
+      {
+        "op": "fee.secondary",
+        "arg": "250",
+        "done": {
+          "read": "Fees()",
+          "field": "secondaryBps",
+          "eq": 250
+        }
+      },
+      {
+        "op": "fee.engine",
+        "arg": null,
+        "note": "platform cap on engine-author fees; null = keep the source default"
+      },
+      {
+        "op": "treasury",
+        "arg": "@keys.treasury",
+        "done": {
+          "read": "Fees()",
+          "field": "treasury",
+          "eq": "@keys.treasury"
+        }
+      },
+      {
+        "op": "listing.deposit",
+        "arg": null,
+        "note": "set only if WP-D's ListingBytes re-measure differs from 407,700"
+      },
+      {
+        "op": "beacon",
+        "arg": "@keys.beacon",
+        "done": {
+          "read": "Beacon().String()",
+          "eq": "@keys.beacon"
+        }
+      },
+      {
+        "op": "engine.review",
+        "arg": "@pkg:r/engines/genesis",
+        "done": {
+          "read": "EngineStatus(\"@pkg:r/engines/genesis\")",
+          "eq": "reviewed"
+        }
+      },
+      {
+        "op": "minter.add",
+        "arg": "@pkg:r/mint/v1",
+        "mode": "propose",
+        "id": "minterAdd",
+        "done": {
+          "read": "IsMinter(\"@pkg:r/mint/v1\")",
+          "eq": true
+        }
+      },
+      {
+        "op": "admin.transfer",
+        "arg": "@keys.admin",
+        "skipIfEmpty": "@keys.admin",
+        "done": {
+          "read": "Admin().String()",
+          "eq": "@keys.admin"
+        }
+      },
+      {
+        "final": true,
+        "by": "admin",
+        "msgs": [
+          {
+            "func": "AcceptAdmin"
+          },
+          {
+            "func": "ExecuteOp",
+            "op": "minterAdd"
+          }
+        ],
+        "about": "one multisig tx: AcceptAdmin then ExecuteOp(minter.add). Without an admin multisig (rehearsal only) the deployer executes minter.add."
+      }
+    ]
+  },
+  "check": {
+    "packages": "all waves",
+    "expect": {
+      "Admin().String()": "@keys.admin|@keys.deployer",
+      "Beacon().String()": "@keys.beacon",
+      "IsMinter(\"@pkg:r/mint/v1\")": true
+    },
+    "deniedPayees": [
+      "@pkg:r/mint/v1",
+      "@pkg:r/market/v1",
+      "@pkg:r/reader",
+      "@pkg:r/gallery",
+      "@pkg:r/engines/genesis",
+      "@pkg:r/engines/kilim",
+      "@pkg:r/engines/strata",
+      "@pkg:r/engines/rubrica",
+      "@pkg:r/engines/cantiere",
+      "@pkg:r/engines/giornate",
+      "@pkg:r/engines/upload",
+      "@pkg:r/assets/v1",
+      "@pkg:r/randomness/drand",
+      "@pkg:r/offers/v1",
+      "@pkg:r/mint/v2",
+      "@pkg:r/market/v2",
+      "@pkg:r/engines/kilimv2",
+      "@pkg:r/engines/stratav2",
+      "@pkg:r/engines/rubricav2",
+      "@pkg:r/engines/cantierev2",
+      "@pkg:r/engines/giornatev2",
+      "@pkg:r/engines/sima",
+      "@pkg:r/engines/ebru",
+      "@pkg:r/engines/cinar",
+      "@pkg:r/engines/pafta",
+      "@pkg:r/engines/katman"
+    ]
+  },
+  "gate": {
+    "about": "Rehearsal gate: errors on test files, foreign files, module mismatch, unresolved/foreign imports, paths into other sets of our namespace, unreplaced markers. Addresses and TODO(mainnet) are warnings here.",
+    "strict": false,
+    "forbidStrings": [],
+    "warnStrings": [
+      "TODO(mainnet)"
+    ],
+    "forbidAddresses": [],
+    "allowAddresses": [
+      "@keys.deployer",
+      "@keys.admin",
+      "@keys.treasury",
+      "@keys.author",
+      "@keys.beacon",
+      "@keys.keeper"
+    ]
+  },
+  "preflight": {
+    "about": "K-4 (docs/mainnet/spikes.md): before each wave, addpkg a tiny probe under gno.land/p/<ns>/<prefix>/p<unix> and wait for its enable; refuse the wave if the approver (gpao) looks down. PREFLIGHT=0 skips. Each probe stays on chain (~0.05 GNOT deposit).",
+    "prefix": "approverprobe",
+    "timeoutS": 180,
+    "gas": 5000000,
+    "deposit": 2000000
+  }
+}

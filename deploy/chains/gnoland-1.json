@@ -1,0 +1,58 @@
+{
+  "_about": "DRAFT mainnet frontend profile (§5.6). NOT loadable as is: the namespace is a user decision (§6-1); `todo-namespace` must be replaced by the final one (deploy-chain.sh gate refuses it). rpc.gno.land first (M-29: our public RPC only as fallback); tx confirmation via the indexer (rpc.gno.land has tx_index off, hypothesis). CORS of our mainnet indexer for the site origin is an open item.",
+  "chainId": "gnoland-1",
+  "label": "Gno.land",
+  "rpc": [
+    "https://rpc.gno.land",
+    "https://gnoland-mainnet-rpc.hazennetworksolutions.com"
+  ],
+  "indexer": [
+    "https://gnoland-mainnet-indexer.hazennetworksolutions.com/graphql/query",
+    "https://indexer.gno.land/graphql/query"
+  ],
+  "gnoweb": "https://gno.land",
+  "namespace": "gno.land/r/todo-namespace/sinopia",
+  "pkgNamespace": "gno.land/p/todo-namespace/sinopia",
+  "realms": {
+    "core": "gno.land/r/todo-namespace/sinopia/core",
+    "mint": "gno.land/r/todo-namespace/sinopia/mint/v1",
+    "market": "gno.land/r/todo-namespace/sinopia/market/v1",
+    "reader": "gno.land/r/todo-namespace/sinopia/reader",
+    "gallery": "gno.land/r/todo-namespace/sinopia/gallery",
+    "assets": "gno.land/r/todo-namespace/sinopia/assets/v1",
+    "upload": "gno.land/r/todo-namespace/sinopia/engines/upload"
+  },
+  "gasPrice": "1ugnot/1000gas",
+  "provenanceDomain": "art",
+  "listingDepositUgnot": 407700,
+  "listingDepositMaxUgnot": 5000000,
+  "uploadEngine": "gno.land/r/todo-namespace/sinopia/engines/upload",
+  "mediaPkg": "gno.land/p/todo-namespace/sinopia/media/v2",
+  "uploadsDeployed": false,
+  "ipfsGateways": [
+    {
+      "url": "https://ipfs.io",
+      "style": "path"
+    },
+    {
+      "url": "https://dweb.link",
+      "style": "subdomain"
+    },
+    {
+      "url": "https://w3s.link",
+      "style": "subdomain"
+    },
+    {
+      "url": "https://trustless-gateway.link",
+      "style": "path",
+      "trustless": true
+    }
+  ],
+  "pinningApis": [
+    "https://uploads.pinata.cloud"
+  ],
+  "storagePriceUgnot": 100,
+  "set": "mainnet",
+  "coreVersion": "sinopia-core/4",
+  "safePkg": "gno.land/p/todo-namespace/sinopia/safe/v2"
+}

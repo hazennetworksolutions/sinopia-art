@@ -1,0 +1,338 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Dark "observatory" is the default; light follows the OS
+ * unless the visitor picks a theme (data-theme on <html>, set before first
+ * paint by /theme-init.js). Every text/background pair is ≥ 4.5:1.
+ */
+:root {
+  color-scheme: dark;
+  --ground: #0b0d10;
+  --panel: #13171c;
+  --raised: #1a1f26;
+  --line: #232a33;
+  --line-strong: #323b46;
+  --ink: #ece7dd;
+  --ink-2: #c9c3b8;
+  --muted: #9aa3ad;
+  --accent: #e3a548;
+  --accent-ink: #0b0d10;
+  --accent-soft: rgb(227 165 72 / 0.14);
+  --ok: #4fb3a5;
+  --ok-soft: rgb(79 179 165 / 0.14);
+  --danger: #e8806f;
+  --danger-soft: rgb(232 128 111 / 0.14);
+  --focus: #e3a548;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.8);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --ground: #f4f1ea;
+    --panel: #ffffff;
+    --raised: #ece7dc;
+    --line: #ddd6c8;
+    --line-strong: #c8bfae;
+    --ink: #16191d;
+    --ink-2: #3a4048;
+    --muted: #59616c;
+    --accent: #87570f;
+    --accent-ink: #ffffff;
+    --accent-soft: rgb(135 87 15 / 0.1);
+    --ok: #1d6a5f;
+    --ok-soft: rgb(29 106 95 / 0.1);
+    --danger: #a3352b;
+    --danger-soft: rgb(163 53 43 / 0.08);
+    --focus: #87570f;
+    --shadow: 0 1px 2px rgb(22 25 29 / 0.06), 0 12px 32px -20px rgb(22 25 29 / 0.25);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f4f1ea;
+  --panel: #ffffff;
+  --raised: #ece7dc;
+  --line: #ddd6c8;
+  --line-strong: #c8bfae;
+  --ink: #16191d;
+  --ink-2: #3a4048;
+  --muted: #59616c;
+  --accent: #87570f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(135 87 15 / 0.1);
+  --ok: #1d6a5f;
+  --ok-soft: rgb(29 106 95 / 0.1);
+  --danger: #a3352b;
+  --danger-soft: rgb(163 53 43 / 0.08);
+  --focus: #87570f;
+  --shadow: 0 1px 2px rgb(22 25 29 / 0.06), 0 12px 32px -20px rgb(22 25 29 / 0.25);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "tnum";
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- primitives ---------- */
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: transparent;
+  }
+  .btn-ghost:not(:disabled):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+  .field:focus-visible {
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--raised) 0%, var(--line) 50%, var(--raised) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+    border-radius: 8px;
+  }
+
+  .art-frame {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+  }
+  .art-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Starts visible: if animations are paused (background tab) the curve still reads. */
+@keyframes trace {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.anim-fade { animation: fade-in 900ms ease both; }
+.anim-trace { animation: trace 1100ms ease-out both; }
+.live-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+/* Reveal tiles flip in 3D: the front face is the placeholder, the back the artwork. */
+.flip { perspective: 900px; }
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.flip[data-flipped="true"] .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(0deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flip-face.back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Sinopia brand tokens.
+ * Additive to platform/frontend/src/app/globals.css: the site's existing tokens (ground, ink, accent …)
+ * stay as they are; this file only adds the sinopia red and the plaster cream, in the same
+ * dark-default / light-by-OS-or-data-theme structure.
+ *
+ * Roles
+ *   --accent   gold  = the surface: the finished work, light, interaction (buttons, links, focus).
+ *   --sinopia  red   = the source beneath: logo, illustration, and "source" contexts only
+ *                      (engine code, seed, commit–reveal, provenance). Never an error/warning colour;
+ *                      --danger stays the UI error colour.
+ * Contrast on --ground: dark gold 9.0:1, sinopia 6.1:1 · light gold 5.5:1, sinopia 5.8:1.
+ */
+:root {
+  --sinopia: #d7754c;
+  --sinopia-soft: rgb(215 117 76 / 0.14);
+  --pigment: #b5532f; /* print / merch only, not for text on screen */
+  --intonaco: #f3e9d6; /* plaster cream: large light surfaces in marketing */
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --sinopia: #9a4325;
+    --sinopia-soft: rgb(154 67 37 / 0.1);
+  }
+}
+
+:root[data-theme="light"] {
+  --sinopia: #9a4325;
+  --sinopia-soft: rgb(154 67 37 / 0.1);
+}
+
+@theme inline {
+  --color-sinopia: var(--sinopia);
+  --color-sinopia-soft: var(--sinopia-soft);
+}

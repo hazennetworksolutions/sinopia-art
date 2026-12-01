@@ -1,0 +1,21 @@
+# --- secrets: never commit ---
+keys-backup/
+*secret*
+*.key
+*.pem
+keys.db
+*.armor
+.env
+.env.*
+!.env.example
+
+# --- build / deps ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.DS_Store
+*.bak*
+
+# raw tx logs from deploy/e2e scripts (results live in docs/)
+deploy/logs/

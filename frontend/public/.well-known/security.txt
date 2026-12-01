@@ -1,0 +1,9 @@
+# Sinopia security contact (RFC 9116).
+# Please report vulnerabilities privately to the address below and give us
+# reasonable time to fix them before any disclosure. Do not test against
+# mainnet, against other users' wallets, collections or tokens, or in ways
+# that disrupt the service; a local chain or your own testnet accounts are fine.
+Contact: mailto:security@sinopia.land
+Expires: 2027-11-30T23:59:59Z
+Preferred-Languages: en
+Canonical: https://testnet.sinopia.land/.well-known/security.txt

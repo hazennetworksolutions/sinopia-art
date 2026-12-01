@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://testnet.sinopia.land/sitemap.xml

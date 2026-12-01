@@ -1,0 +1,56 @@
+{
+  "chainId": "onyx-1",
+  "label": "Onyx testnet",
+  "rpc": [
+    "https://gnoland-onyx-rpc.hazennetworksolutions.com",
+    "https://rpc.onyx.testnets.gno.land"
+  ],
+  "indexer": [
+    "https://gnoland-onyx-indexer.hazennetworksolutions.com/graphql/query",
+    "https://indexer.onyx.testnets.gno.land/graphql/query"
+  ],
+  "gnoweb": "https://onyx.testnets.gno.land",
+  "namespace": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3",
+  "pkgNamespace": "gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia",
+  "realms": {
+    "core": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/core",
+    "mint": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/mint/v1",
+    "market": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/market/v1",
+    "reader": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/reader",
+    "gallery": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/gallery",
+    "assets": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/assets/v1",
+    "upload": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/engines/upload"
+  },
+  "gasPrice": "1ugnot/1000gas",
+  "provenanceDomain": "art",
+  "listingDepositUgnot": 407700,
+  "listingDepositMaxUgnot": 5000000,
+  "uploadEngine": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia3/engines/upload",
+  "mediaPkg": "gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia/media/v1",
+  "uploadsDeployed": true,
+  "ipfsGateways": [
+    {
+      "url": "https://ipfs.io",
+      "style": "path"
+    },
+    {
+      "url": "https://dweb.link",
+      "style": "subdomain"
+    },
+    {
+      "url": "https://w3s.link",
+      "style": "subdomain"
+    },
+    {
+      "url": "https://trustless-gateway.link",
+      "style": "path",
+      "trustless": true
+    }
+  ],
+  "pinningApis": [
+    "https://uploads.pinata.cloud"
+  ],
+  "storagePriceUgnot": 100,
+  "testCollections": ["1", "2", "3", "15", "17", "18"],
+  "operatorDrops": ["1", "2", "3", "9", "10", "11", "12", "13", "15", "17", "18"]
+}

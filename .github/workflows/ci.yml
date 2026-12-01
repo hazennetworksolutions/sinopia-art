@@ -1,0 +1,69 @@
+name: CI
+
+# On pushes to main and on PRs: lint + typecheck + test + build (mock and live). No deploy, no secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'deploy/chains/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'deploy/chains/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend
+
+jobs:
+  checks:
+    name: lint + typecheck + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    name: build (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [mock, live]
+    env:
+      NEXT_PUBLIC_CHAIN_ID: onyx-1
+      NEXT_PUBLIC_PROFILE: onyx-1.sinopia4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Build
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          if [ "$MODE" = mock ]; then npm run build:mock; else npm run build; fi

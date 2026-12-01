@@ -1,0 +1,297 @@
+import { chain } from "@/config/chain";
+import { assertSvg, MAX_ONCHAIN_SVG_BYTES, SvgError } from "./assertSvg";
+
+/**
+ * Uploaded collections (docs/uploaded-collections.md, §0a overrides): the
+ * frontend's shared constants and pure helpers. Realm reads live in
+ * realms.live.ts / realms.mock.ts, gateway fetching in ipfs.ts, the
+ * assignment in perm.ts and CID grammar in cid.ts.
+ *
+ * `checkImage` mirrors `media.CheckImage` / `safe.ImageDims` (p/safe/v2: magic
+ * + header dimensions, D4/D5; the same check core applies to an engine's media,
+ * I-15) so the wizard and the IPFS verifier apply the chain's rules.
+ */
+
+// ---- limits (§0a D4 / §4) ---------------------------------------------------
+export const MAX_DIM = 4096;
+export { MAX_ONCHAIN_SVG_BYTES };
+export const MAX_ONCHAIN_RASTER_BYTES = 262_144;
+export const MAX_STORE_ONCHAIN_BYTES = 4 * 1024 * 1024;
+export const MAX_ARTWORKS = 10_000;
+/** Single raw block (CID digest = sha256). */
+export const MAX_IPFS_RAW_BYTES = 1024 * 1024;
+/** UnixFS files; enforced while streaming. */
+export const MAX_IPFS_BYTES = 50 * 1024 * 1024;
+/**
+ * Page sizes of the upload reads (assets.MaxPage, reader.MaxUploadCards):
+ * sized by the realm so the largest store the limits allow stays <= 1B gas
+ * per read (upload review M1).
+ */
+export const UPLOAD_PAGE = { artworks: 20, cards: 20 } as const;
+
+// ---- media types (D5: svg, png, webp, jpeg; no gif/avif) ------------------
+export const MIMES = ["image/svg+xml", "image/png", "image/webp", "image/jpeg"] as const;
+export type Mime = (typeof MIMES)[number];
+
+/** media.Mime* numbering (record byte) → MIME; 5 = gif is declared but not accepted (D5). */
+const MIME_BY_CODE: Record<number, Mime> = { 1: "image/svg+xml", 2: "image/png", 3: "image/webp", 4: "image/jpeg" };
+const MIME_BY_NAME: Record<string, Mime> = {
+  svg: "image/svg+xml", "image/svg+xml": "image/svg+xml",
+  png: "image/png", "image/png": "image/png",
+  webp: "image/webp", "image/webp": "image/webp",
+  jpeg: "image/jpeg", jpg: "image/jpeg", "image/jpeg": "image/jpeg",
+};
+
+/** Normalizes whatever the realm writes ("png", "image/png", 2) to a MIME, or null when not accepted. */
+export function normalizeMime(v: unknown): Mime | null {
+  if (typeof v === "number") return MIME_BY_CODE[v] ?? null;
+  if (typeof v === "string") return MIME_BY_NAME[v.trim().toLowerCase()] ?? null;
+  return null;
+}
+
+export const MIME_LABEL: Record<Mime, string> = {
+  "image/svg+xml": "SVG",
+  "image/png": "PNG",
+  "image/webp": "WebP",
+  "image/jpeg": "JPEG",
+};
+
+export type StorageKind = "chain" | "ipfs";
+
+/** media.Kind*: 1 chain, 2 ipfs-raw, 3 ipfs-unixfs; strings as the realm may write them. */
+export function normalizeKind(v: unknown): StorageKind | null {
+  if (v === 1 || v === "chain" || v === "onchain" || v === "on-chain") return "chain";
+  if (v === 2 || v === 3 || v === "ipfs" || v === "ipfs-raw" || v === "ipfs-unixfs" || v === "unixfs") return "ipfs";
+  return null;
+}
+
+// ---- which collections are uploads ------------------------------------------
+
+/**
+ * Only the platform's configured upload engine is trusted for upload
+ * views and storage badges (§9). Any other engine is "computed". This is a
+ * local check (no read); before the realms are deployed no collection can
+ * carry that engine id, so it is absent-tolerant by construction.
+ */
+export function isUploadEngine(engineID: string | undefined): boolean {
+  return Boolean(engineID && chain.uploadEngine && engineID === chain.uploadEngine);
+}
+
+/**
+ * The Katman kit engine (r/…/engines/katman of the current set): its tokens read their traits from an
+ * assets/v1 store (up to ~17M gas per token), so reader.Cards / TraitCounts serve its collections with the
+ * upload page sizes too (reader.gno smallPages). Identity by registry id, like the bundled twins.
+ */
+export function isKitEngine(engineID: string | undefined): boolean {
+  return Boolean(engineID && engineID === `${chain.namespace}/engines/katman`);
+}
+
+/** Whether reader.Cards answers at most UPLOAD_PAGE.cards per call for this engine's collections. */
+export function smallReaderPages(engineID: string | undefined): boolean {
+  return isUploadEngine(engineID) || isKitEngine(engineID);
+}
+
+/** "store:<id>" (core params of an upload collection) → "<id>", else null. */
+export function storeIdOf(params: string): string | null {
+  const m = /^store:([1-9]\d{0,17})$/.exec(params);
+  return m ? m[1]! : null;
+}
+
+// ---- storage badge copy (§9) --------------------------------------------------
+export type StorageBadgeKind = "computed" | "onchain" | "ipfs" | "mixed" | "unbound";
+
+export const STORAGE_LABEL: Record<StorageBadgeKind, string> = {
+  computed: "Computed on-chain",
+  onchain: "On-chain",
+  ipfs: "IPFS · hash-locked",
+  mixed: "Mixed",
+  unbound: "Not ready",
+};
+
+export const STORAGE_EXPLAINER: Record<StorageBadgeKind, string> = {
+  computed: "The art is generated by on-chain code from the revealed seed; nothing to host.",
+  onchain: "Every file is stored in the chain itself; nothing to host, nothing to expire.",
+  ipfs: "Files live on IPFS; the chain stores each file’s sha256 and CID, so they cannot be swapped. Availability depends on pinning.",
+  mixed: "Some files are stored in the chain itself, the rest on IPFS with their sha256 and CID on chain. Each token shows where its file lives.",
+  unbound: "The artwork set is not locked to this collection; do not mint.",
+};
+
+export const TIER_SOURCE_TEXT = {
+  creator: "Tier assigned by the creator",
+  engine: "Traits computed by the engine from the seed",
+} as const;
+
+// ---- formatting ------------------------------------------------------------
+
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** "3/10" when the artwork has several editions, otherwise null. */
+export function editionLabel(edition: number, editions: number): string | null {
+  return editions > 1 && edition >= 1 ? `${edition}/${editions}` : null;
+}
+
+/** Odds as a short human string: "1 in 40", "12.5%". */
+export function oddsLabel(slots: number, total: number): string {
+  if (total <= 0 || slots <= 0) return "—";
+  const p = slots / total;
+  if (p < 0.1) return `1 in ${Math.round(total / slots)}`;
+  return `${(p * 100).toFixed(p < 0.995 ? 1 : 0)}%`;
+}
+
+// ---- image headers (media.CheckImage) ------------------------------------
+
+export class ImageError extends Error {
+  constructor(message: string) {
+    super(`image: ${message}`);
+    this.name = "ImageError";
+  }
+}
+
+const be16 = (b: Uint8Array, o: number) => (b[o]! << 8) | b[o + 1]!;
+const le16 = (b: Uint8Array, o: number) => b[o]! | (b[o + 1]! << 8);
+const le24 = (b: Uint8Array, o: number) => b[o]! | (b[o + 1]! << 8) | (b[o + 2]! << 16);
+const be32 = (b: Uint8Array, o: number) => b[o]! * 2 ** 24 + ((b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!);
+const le32 = (b: Uint8Array, o: number) => b[o + 3]! * 2 ** 24 + ((b[o + 2]! << 16) | (b[o + 1]! << 8) | b[o]!);
+const ascii = (b: Uint8Array, o: number, n: number) => String.fromCharCode(...b.subarray(o, o + n));
+
+// The three readers below follow realms/p/safe/v2/media.gno (ImageDims, which
+// media/v2's CheckImage delegates to) line by line; vectors: upload-v2.json.
+
+/** Signature, then IHDR (length 13) with big-endian width/height; its CRC must be present. */
+function pngDims(b: Uint8Array): [number, number] {
+  if (b.length < 33 || ascii(b, 0, 8) !== "\x89PNG\r\n\x1a\n") throw new ImageError("png: bad signature or truncated header");
+  if (be32(b, 8) !== 13 || ascii(b, 12, 4) !== "IHDR") throw new ImageError("png: first chunk must be IHDR");
+  return [be32(b, 16), be32(b, 20)];
+}
+
+/** RIFF container whose size field covers the whole file, form type WEBP, one of three bitstream headers. */
+function webpDims(b: Uint8Array): [number, number] {
+  if (b.length < 30 || ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 4) !== "WEBP") throw new ImageError("webp: bad RIFF/WEBP header or truncated");
+  if (le32(b, 4) + 8 !== b.length) throw new ImageError("webp: RIFF size does not match the file size");
+  switch (ascii(b, 12, 4)) {
+    case "VP8 ":
+      if (b[23] !== 0x9d || b[24] !== 0x01 || b[25] !== 0x2a) throw new ImageError("webp: bad VP8 start code");
+      return [le16(b, 26) & 0x3fff, le16(b, 28) & 0x3fff];
+    case "VP8L": {
+      if (b[20] !== 0x2f) throw new ImageError("webp: bad VP8L signature");
+      const bits = le32(b, 21);
+      return [(bits & 0x3fff) + 1, Math.floor(bits / 2 ** 14) % 2 ** 14 + 1];
+    }
+    case "VP8X":
+      return [le24(b, 24) + 1, le24(b, 27) + 1];
+  }
+  throw new ImageError("webp: unknown bitstream chunk");
+}
+
+/** Marker segments after SOI up to the first SOFn (C0..CF except C4, C8, CC); SOS/EOI first is an error. */
+function jpegDims(b: Uint8Array): [number, number] {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) throw new ImageError("jpeg: bad SOI");
+  let i = 2;
+  while (i < b.length) {
+    if (b[i] !== 0xff) throw new ImageError(`jpeg: expected a marker at byte ${i}`);
+    while (i < b.length && b[i] === 0xff) i++; // fill bytes
+    if (i >= b.length) break;
+    const m = b[i]!;
+    i++;
+    if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) continue; // standalone markers
+    if (m === 0xd9 || m === 0xda) throw new ImageError("jpeg: no frame header before scan data");
+    if (i + 2 > b.length) break;
+    const n = be16(b, i);
+    if (n < 2 || i + n > b.length) throw new ImageError("jpeg: bad segment length");
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+      if (n < 8) throw new ImageError("jpeg: short frame header");
+      return [be16(b, i + 5), be16(b, i + 3)]; // width after height
+    }
+    i += n;
+  }
+  throw new ImageError("jpeg: truncated before the frame header");
+}
+
+/** Declared size of an SVG (informational only; the chain applies no pixel cap to SVG). */
+export function svgDims(text: string): [number, number] {
+  const head = /^<svg\b[^>]*>/.exec(text)?.[0] ?? "";
+  const num = (name: string) => {
+    const m = new RegExp(`\\s${name}\\s*=\\s*["']\\s*([0-9.]+)`).exec(head);
+    return m ? Math.round(Number(m[1])) : 0;
+  };
+  const vb = /\sviewBox\s*=\s*["']\s*[-0-9.]+[\s,]+[-0-9.]+[\s,]+([0-9.]+)[\s,]+([0-9.]+)/.exec(head);
+  return [num("width") || (vb ? Math.round(Number(vb[1])) : 0), num("height") || (vb ? Math.round(Number(vb[2])) : 0)];
+}
+
+export interface ImageInfo {
+  mime: Mime;
+  width: number;
+  height: number;
+}
+
+/** What the bytes look like, independent of any declared type (sniff). */
+export function sniffMime(b: Uint8Array): Mime | "image/gif" | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b.length >= 12 && ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP") return "image/webp";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 6 && (ascii(b, 0, 6) === "GIF87a" || ascii(b, 0, 6) === "GIF89a")) return "image/gif";
+  if (b.length >= 4 && ascii(b, 0, 4) === "<svg") return "image/svg+xml";
+  return null;
+}
+
+/**
+ * `media.CheckImage(mime, data)`: magic bytes must match the declared type
+ * and header dimensions must be 1..4096 per side. SVG runs the AssertSVG
+ * port with `svgMaxBytes` (on-chain cap by default). Throws ImageError or
+ * SvgError.
+ */
+export function checkImage(mime: Mime, bytes: Uint8Array, svgMaxBytes: number = MAX_ONCHAIN_SVG_BYTES): ImageInfo {
+  let dims: [number, number];
+  switch (mime) {
+    case "image/png":
+      dims = pngDims(bytes);
+      break;
+    case "image/webp":
+      dims = webpDims(bytes);
+      break;
+    case "image/jpeg":
+      dims = jpegDims(bytes);
+      break;
+    case "image/svg+xml": {
+      // media.CheckImage: AssertSVG with the cap, no header dimensions (w = h = 0).
+      assertSvg(bytes, svgMaxBytes);
+      const [width, height] = svgDims(new TextDecoder().decode(bytes));
+      return { mime, width, height };
+    }
+    default:
+      throw new ImageError("unsupported type");
+  }
+  const [w, h] = dims;
+  if (w < 1 || h < 1 || w > MAX_DIM || h > MAX_DIM) throw new ImageError(`dimensions ${w}x${h} outside 1..${MAX_DIM}`);
+  return { mime, width: w, height: h };
+}
+
+export function isImageError(e: unknown): e is ImageError | SvgError {
+  return e instanceof ImageError || e instanceof SvgError;
+}
+
+// ---- data URIs (on-chain artworks) ---------------------------------------
+
+const DATA_URI = /^data:(image\/(?:svg\+xml|png|webp|jpeg));base64,([A-Za-z0-9+/]*={0,2})$/;
+
+/** Decodes `data:<mime>;base64,…` as written by upload.TokenImage / assets.ArtworkDataURI. */
+export function decodeDataUri(uri: string): { mime: Mime; bytes: Uint8Array } | null {
+  const m = DATA_URI.exec(uri.trim());
+  if (!m) return null;
+  try {
+    const bin = atob(m[2]!);
+    return { mime: m[1] as Mime, bytes: Uint8Array.from(bin, (c) => c.charCodeAt(0)) };
+  } catch {
+    return null;
+  }
+}
+
+/** `ipfs://<cidv1>` → the CID, else null. */
+export function ipfsUriCid(uri: string): string | null {
+  const m = /^ipfs:\/\/(b[a-z2-7]{58})$/.exec(uri.trim());
+  return m ? m[1]! : null;
+}

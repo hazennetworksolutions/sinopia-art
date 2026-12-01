@@ -1,0 +1,367 @@
+# Sinopia
+
+![Sinopia: every work shows its source. Nine artworks drawn on chain by Sinopia engines: Giornate II, Çınar, Kilim · Niyet, Ebru, Sima, Pafta, Cantiere, Strata and Rubrica](docs/img/hero.png)
+
+**Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
+
+**[Live site](https://sinopia.land) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1)** · Onyx testnet (`onyx-1`) · Demo video coming soon
+
+- **Artists:** write an engine once and earn a fee of 0–5 % on every sale of every collection made with it, or
+  upload hand-drawn work into a sealed on-chain store.
+- **Collectors:** check the art yourself. Every token's image can be recomputed from the chain, byte for byte, from
+  any node, without trusting this site.
+- **Everyone:** the art stays on chain. If the site goes away, every collection and token is still readable in gnoweb.
+
+How it works: an engine is a Gno package that turns a seed into an SVG. A Gno node runs it (`core.TokenURI`), so a
+generative token's image is computed, not stored off chain. Seeds come from a commit–reveal between the creator and
+a second source, recorded on chain (see [Fairness & trust model](#fairness--trust-model)).
+
+| Living art: Çınar | One collection, one map: Pafta |
+|---|---|
+| ![Time-lapse of a Çınar token over three years: the tree grows, the seasons turn and the owner count rises from 1 to 4](docs/img/cinar.gif) | ![256 Pafta sheets fly in and join into one map; sheet H5 is placed at the reveal](docs/img/pafta.gif) |
+
+![Studio on the live site: Ebru's pattern and palette change and 100 samples are redrawn at once](docs/img/studio.gif)
+
+| Home page | Token page: verified on chain |
+|---|---|
+| ![The live home page: nine engines, each tile drawn on chain](docs/img/home.png) | ![Token page: the artwork byte-identical to core.TokenURI, with traits and provenance](docs/img/verify.png) |
+
+## Contents
+
+- [At a glance](#at-a-glance)
+- [Try it](#try-it)
+- [For judges: evidence per criterion](#for-judges-evidence-per-criterion)
+- [What's new during the hackathon (since 23 Nov)](#whats-new-during-the-hackathon-since-23-nov)
+- [How it is built](#how-it-is-built)
+- [Fairness & trust model](#fairness--trust-model)
+- [Security](#security)
+- [Engines](#engines)
+- [Write your own engine](#write-your-own-engine)
+- [Tests & rehearsals](#tests--rehearsals)
+- [Live deployment](#live-deployment)
+- [Roadmap](#roadmap)
+- [License](#license)
+- [Credits](#credits)
+- [Team](#team)
+
+## At a glance
+
+| Fact | Value | How to check |
+|---|---|---|
+| Network | Onyx testnet, chain id `onyx-1` | site header; gnoweb "Network Info" |
+| Packages on chain | 37 (`p/` and `r/` under `…/sinopia4/…`) | gnoweb namespace listing `/u/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` |
+| Core version | `sinopia-core/4` | `core.Version()` |
+| Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
+| Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are our on-chain rehearsals (operator drops) | `core.CollectionCount()`, `core.Collections(0, 100)` |
+| Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
+| Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
+| Tests | 1,183 frontend tests (66 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
+| On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
+| History | private development history since 31 Oct 2026, every stage dated in the changelog; this public repo is a snapshot | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
+
+## Try it
+
+**Without a wallet (2 minutes):**
+1. Open a token in the gnoweb gallery, e.g. Ebru · Study #1:
+   https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1
+   The artwork, its traits, the "How to verify" recipe and the badge (`2/2`, on-chain check true) are all rendered by
+   the realm. Collections 1–12 in the gallery are our on-chain rehearsals: the operator held both the creator and the
+   beacon key, so the site labels them "operator drop".
+2. Open the same token on the site and press **Recompute from chain**:
+   https://sinopia.land/token/?c=11&t=1
+   Eight checks run in your browser against an independent node: provenance read, creator secret vs. commitment,
+   beacon secret vs. commitment, salt, badge, token seed, re-render + artwork hash, engine immutable and claimed.
+3. Open the Studio (https://sinopia.land/studio/), pick an engine, switch to **Chain render** and
+   change a parameter: each sample is rendered by the chain.
+
+**With a wallet (create, mint, reveal your own collection):**
+1. Install [Adena](https://www.adena.app) (desktop Chrome extension). The site offers to add/switch Adena to `onyx-1` when you connect.
+2. Get test GNOT from the faucet hub https://faucet.gno.land ("Onyx Faucet", chain `onyx-1`). Creating a collection costs
+   about 2.7 GNOT (1 GNOT create fee + storage deposit, measured).
+3. Site → **Create** → Kind **Upload** → add your files, seal the set, name the collection and set a supply →
+   **Create** → **Launch the sale** (1 tx). Keep the secret file the wizard gives you. Sinopia's own engines are signature
+   engines (closed): their generative collections are released as Sinopia drops. To launch a generative collection
+   yourself, register your own engine ([guide](docs/engines/write-an-engine.md)) or ask us for a licence
+   (hello@sinopia.land).
+4. Wait for the beacon's commitment (minting opens after it), then **Mint**. A sold-out sale closes at once.
+5. **Reveal now** with your secret file; the beacon reveals right after. The collection becomes Final with a `2/2` badge,
+   and the reveal ceremony flips the cards. The beacon transactions take a few blocks; the total is longer than 2 minutes.
+
+## For judges: evidence per criterion
+
+**Checked**
+- On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
+- On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
+- 1,183 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
+  Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
+
+**Not checked yet**
+- The drand randomness provider is written and tested but not live; today's second source is the operator's beacon.
+- No external audit (internal reviews only, reports not published).
+- Not deployed on mainnet.
+- On-chain engine runs for Pafta and Katman; a wallet-signed `2/2` reveal through the site on the sinopia4 core (done on the previous core).
+- No collection by an outside artist yet.
+
+License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine's manifest licence (`CC-BY-NC-4.0`); see [License](#license).
+
+### Technical quality
+
+- **37 packages live on `onyx-1`**, deployed in waves with a chain-generic deploy tool (stage, gate, waves, bootstrap,
+  read-only `check`; the deploy tool is kept private). Key transactions (height · tx hash, base64):
+
+  | Step | Height | Tx hash | Gas |
+  |---|---|---|---|
+  | `p/…/sinopia4/engine/v2` addpkg (wave 1 start) | 1449947 | `XWqNgiwueDWA8rYRRrlFCsKk0ms2stnDBH+682etU1s=` | 24.0M |
+  | `r/…/sinopia4/core` addpkg | 1449962 | `keRsv7iNpQxixTv3AakTnAx1byNw/zzjQZ0VSptIzyA=` | 176.2M |
+  | Genesis engine `Register` | 1449991 | `u6tJ3zkntXbXUrQSJhhyWSUfCfHFF7iVSoSIkLrujjk=` | 80.3M |
+  | 2/3 multisig: `AcceptAdmin` + add minter (one tx) | 1450180 | `3f2+Zl9+zETTWGdPQF+1C8WkioabGUKg+T0NdRiN2Mw=` | — |
+  | 13 engine `Register` txs (Giornate first, Katman last) | 1450546–1450726 | e.g. Katman `VT9ZgifuyXPdBPLSBDJIxJ2TT0MY1AnMPFW8/8Hu1PA=` at 1450726 | 29.6M–323.8M |
+  | 2/3 multisig executes op 7–20 (13 engines reviewed, 1 probe deprecated) | 1508131 | `7P+T+l++x5OPoycR/danuDTF2ZQ9bRVz3HRzwG0cASc=` | — |
+
+- **Immutable core, replaceable edges.** `core` (ledger, grc721 tokens, commit–reveal, engine registry, fees, admin
+  timelock) imports no mutable realm; minter, reader and gallery can be replaced without touching tokens.
+- **SVG safety on chain.** `p/…/safe/v2` checks every render against an allowlist with a single-pass scanner:
+  2.6–3.3k gas per byte (the v1 checker cost 28.8–31.8k), proven equal in accept/reject behaviour on a 5,431-case Gno /
+  147,692-case TypeScript differential corpus, apart from documented stricter rules.
+- **Engine squatting is blocked.** The platform engines' fingerprints are reserved in core's source; third parties can
+  reserve theirs with commit–reveal (`ReserveFingerprint`) before publishing. Rehearsed on chain (R3).
+- **Measured costs** (Onyx, gas price 1 ugnot per 1,000 gas): Mint ×10 in one tx 25.3M–31.4M gas (≈ 0.03 GNOT fee);
+  Create 32.1M–41.1M; `market.Buy` 29.5M; a 256 KiB PNG appended in one tx 33.2M gas (27.8 GNOT storage deposit).
+
+### User appeal
+
+- One-transaction steps: Create (1 tx), Launch (1 tx), Mint up to 10 per tx; fixed price or Dutch auction, lifetime wallet
+  caps, allowlists.
+- A reveal flow made for people: reminder strip and panel for creators, calendar file or browser notification for
+  collectors, a reveal ceremony on the mint page, profile page with your collections and tokens, share buttons.
+- Nothing hidden: a cost box before minting (split, deposit, fee, total, balance, faucet link on Onyx), plain
+  error messages from core (e.g. `wallet cap: 3 per wallet, already minted 2`).
+- Assets stay yours: no admin key can move, approve or freeze tokens; a token can be sent to another address from its page;
+  non-transferable (soulbound) collections exist for badges.
+- Works without the site: every collection and token is browsable in gnoweb through the gallery realm.
+
+### Creativity
+
+- 13 generative engines with their own visual languages ([Engines](#engines)): risograph portraits, Turkish paper
+  marbling, Anatolian kilims with motif meanings, invented scripts, frescoes caught mid-work, a map cut into 256 sheets
+  whose edges join, and a **living** tree that grows with its token's age, follows the chain's seasons and records each
+  transfer as a notch in its bark.
+- The name: *sinopia* is the red underdrawing beneath a fresco. Giornate draws exactly that: finished day-patches in
+  pigment, the rest still in red sinopia.
+- An open market for engines: anyone can write and register one, choose who may use it (closed, licensed, open), and
+  earn a fee of 0–5 % on every sale of every collection made with it.
+
+### Docs & demo
+
+- This README, the one-page [architecture](docs/architecture.md), the engine guide
+  [`docs/engines/write-an-engine.md`](docs/engines/write-an-engine.md) (also on the site at `/studio/write/` with an
+  in-browser SVG allowlist check), a starter engine with tests, per-engine notes in [`docs/engines/`](docs/engines/),
+  the realm API and decisions in [`realms/README.md`](realms/README.md), and every development stage from 31 Oct 2026 in
+  [`CHANGELOG.md`](CHANGELOG.md).
+- Demo video (~2 min): coming soon.
+- Every link in this README opens without a wallet.
+
+## What's new during the hackathon (since 23 Nov)
+
+Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 23 Nov). Work done in the hackathon window:
+
+- **sinopia4 on Onyx (27 Nov):** the new core and 36 more packages deployed in waves; 14 engines registered and
+  claimed; the admin handed to the 2/3 multisig in one bootstrap transaction.
+- **Rehearsals R1–R6 (27 Nov):** squatting refused, create → mint → reveal → list → buy with exact splits, a 256 KiB PNG
+  upload into a sealed store, the beacon-only path, multisig pause and unpause.
+- **Engines reviewed (29 Nov):** after the 48 h timelock the multisig executed ops 7–20: 13 engines reviewed, 1 probe deprecated.
+- **Site switched to sinopia4 (28 Nov)** with a new beacon instance for it; the old core's beacon was stopped.
+- **Security review (25 Nov)** of the sinopia4 core before deployment: one Low fixed with regression tests; the beacon
+  trust note added to the site, the gallery and this README.
+- **Engine guide and starter (25 Nov):** `/studio/write/` with an in-browser SVG check, template engine Orbits with tests.
+- **Site (23–29 Nov):** brand identity, profile page, home showcase, share buttons, reveal reminders (calendar file or
+  browser notification), reveal ceremony, a shorter launch step, engine cards, Explore skips drafts.
+- **1 Dec:** rehearsal collections 1–12 labelled "operator drop" on the site; this public snapshot.
+
+## How it is built
+
+- **Engines are Gno packages.** An engine is a pure `p/` package (manifest, params, traits, `Render`) plus a small
+  stateless `r/` adapter. Seed and params go in; an SVG and its traits come out. A `p/` package can never change, so a
+  token's art is fixed.
+- **The chain renders.** `core.TokenURI` runs the engine on a Gno node and returns the SVG (base64 data URI). The site
+  only displays what the chain returns, and the gallery realm shows the same art in gnoweb with no website at all.
+- **Seeds come from commit–reveal.** Before a sale the creator and a second source (the platform beacon, or a randomness
+  provider) each commit a secret. After the sale both reveal; core derives a salt from both secrets plus the mint entropy,
+  and each token's seed is `sha256("art|seed|v1|<cid>|<tid>|" + salt)`. Every step is recorded on chain and can be recomputed.
+- **Uploaded collections too.** Artists who draw by hand can upload files into a sealed asset store: stored on chain
+  (PNG or SVG; a 256 KiB PNG fits in one transaction) or on IPFS (CIDv1 recorded on chain; the site checks each file's
+  sha256 before showing it). Token order still comes from the same commit–reveal.
+- **Admin by 2/3 multisig.** Every admin op waits `TimelockBlocks` 48,800 (≈ 48 h) within hard caps; pause is limited
+  to ~8 days per scope per 30 days; no admin path can move a token.
+
+Components (core, `engine/v2` and adapters, `safe/v2`, mint, market, reader, gallery, assets and upload, randomness
+providers, the site and its TypeScript twins) and a diagram: [`docs/architecture.md`](docs/architecture.md).
+
+## Fairness & trust model
+
+Every reveal collection fixes its token map from two committed secrets plus the mint entropy: the creator's and a second
+source. Everything is recorded on chain and anyone can recompute every seed and artwork. What you must trust depends on
+the second source:
+
+- **Platform beacon (today's default)** is run by the Sinopia operator, and its secret is derived from a key the operator
+  holds. A **`2/2`** badge means the creator and the beacon both revealed, so neither alone could steer the map; it
+  assumes the operator did not collude with the creator.
+- A **`beacon-only`** badge means the creator stayed silent: the operator could know the map while minting was open,
+  so that result is fair only if you trust the operator.
+- **Operator drops** (showcase and test collections where the operator holds both keys) are labelled "operator drop" on
+  the site; their `2/2` rests on trusting the operator.
+- **Randomness providers** (a drand relay) need no such trust: the value is a public round nobody knows in advance,
+  checked on chain. Core already accepts providers; a drand provider is written and tested, and it is planned to go live
+  before mainnet (on mainnet it needs `p/drand/v0`, still an open upstream pull request, or a copy of it). Moving
+  platform drops to it and giving beacon-only results their own badge are planned before mainnet.
+
+## Security
+
+- The realms were reviewed in several rounds (31 Oct, 3 Nov, 10 Nov, 12 Nov and 25 Nov 2026). The latest review of the
+  deployed core found no Critical or High issue and no risk to funds: one Medium (the beacon trust described above,
+  disclosed on the site and here; the structural fix is planned before mainnet), two Low (one fixed before deployment,
+  with regression tests; one planned before mainnet) and informational notes. The review reports are not published.
+- An external review is planned before mainnet.
+- Secrets never live in this repo (see `.gitignore`).
+
+## Engines
+
+<details>
+<summary>The 14 platform engines (table)</summary>
+
+| Engine | What it draws | Living? | Who may create |
+|---|---|---|---|
+| Genesis | layered generative portraits: 10 traits, 1,254,400 combinations, score-based rarity | no | author |
+| Kilim | flat-woven rugs computed cell by cell on the loom grid: stepped medallions, borders, abrash dye shifts | no | author |
+| Kilim · Niyet | rugs that "speak": an intent, a main motif and two companions from 14 Anatolian motif families with their meanings; the token number woven in binary | no | author |
+| Giornate | a fresco wall caught mid-work: finished day-patches in pigment, the rest in red sinopia underdrawing | no | author |
+| Giornate II | the same wall with a real scene | no | author |
+| Strata · Derin Zaman | a geological plate of an invented earth: folded, faulted beds with fossils, the stratigraphic column, rare events (aquifer, karst cave, gold vein…) | no | author |
+| Rubrica v2 · Living Language | an invented language and alphabet, written as one manuscript leaf with rubrics, gilded initials and the token number as folio | no | author |
+| Cantiere · Kasaba Dili | an isometric maquette of an imaginary town on a drafting sheet, with building sites in red scaffolding | no | author |
+| Sima | risograph portraits: three misregistered inks, halftone shadows, rare print accidents | no | author |
+| Ebru | Turkish paper marbling: each drop pushes the paint already floating, then stylus and comb drag it | no | author |
+| Çınar | a tree that grows with the token's age, turns with the chain's seasons, and keeps one notch per transfer | **yes** | author |
+| Pafta | one map in 256 sheets; edges join neighbours exactly; the map and each token's place are fixed at the reveal | no | author |
+| Katman | PFP tool: artists upload trait layers with rarity weights; the chain picks one part per layer from each seed | no | author |
+| Sinopia Upload | uploaded art: each token shows the file of its slot in a sealed asset store | no | anyone (open) |
+
+All 14 are claimed by their author and carry the **reviewed** badge. "Author" = only the engine author may create
+collections (closed policy); authors can also license creators. Since 2 Dec 2026 every platform engine is closed (signature
+engines; Genesis and Katman were open before); Sinopia Upload stays open. Art packages are licensed `CC-BY-NC-4.0`.
+
+</details>
+
+## Write your own engine
+
+Start from the template engine **Orbits (starter)**: `realms/p/art/starter/v1` (the art) and `realms/r/engines/starter`
+(the adapter), with tests. The full guide is [`docs/engines/write-an-engine.md`](docs/engines/write-an-engine.md):
+the interface, the rules core enforces (deterministic integer math, draw order, SVG allowlist, size and trait limits,
+params), gas budgets, tests, and how to publish (reserve your fingerprint, `Register`, `ClaimEngine`, choose a policy).
+The site has the same guide with an in-browser SVG check: https://sinopia.land/studio/write/
+
+## Tests & rehearsals
+
+**Realm tests** (Gno): 61 package directories, 108 `_test.gno` files and 157 filetests; 124 files pin gas with
+`// Gas:` goldens so a cost regression fails the build. Target: **gno v1.8.0** (commit `fc79041`, the same commit as
+the v1.8.0-rc.1 tag that Onyx runs). Latest full regression: 59 package directories green (25 Nov 2026); the starter
+template's 2 packages were added the same day with their own green run.
+
+```sh
+git clone --branch v1.8.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
+bash scripts/gno-test.sh ~/src/gno                                   # every package: lint + test (takes a while)
+bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
+```
+
+**Frontend**: 1,183 tests in 66 files (vitest), run on 1 Dec 2026. The site parses real core output from the realms'
+contract filetests, and each engine's TypeScript twin is checked byte for byte against the Gno goldens.
+
+```sh
+cd frontend && npm ci && npm run typecheck && npm test && npm run build
+```
+
+<details>
+<summary>On-chain rehearsals on <code>onyx-1</code> (27 Nov 2026, heights ~1,449,947 → 1,451,978, all passed)</summary>
+
+| Step | What was proven | Real numbers |
+|---|---|---|
+| R1 | wave 1: 10 core packages enabled | core addpkg 176.2M gas |
+| R2 | Genesis registered; bootstrap ops; admin handed to the 2/3 multisig in one tx | Register 80.3M; tx at 1450180 |
+| R3 | a squat on a reserved fingerprint is refused on chain; a third party's commit–reveal reservation beats a copy published first | refused tx at 1451194 (`wvUdljD8yyMy7/Fsj/LB7IqDieAQySna9AJnhoicsUY=`) |
+| R4 | 14 engines registered, claimed, verified | Register 29.6M (upload) to 323.8M (Kilim) |
+| R5 | create → mint → reveal 2/2 → list → buy; royalty and fee split correct to the ugnot; cancel, update price, burn; 50-token collection; soulbound and open modes; 256 KiB PNG upload | Buy 29.5M at 1451347 (`Hc+D4ALCnHD+IqEPBu8EFPY7i3t/VcC6uSoSoHpazrc=`); Mint ×10 25.3M–31.4M |
+| R6 | creator stays silent → beacon reveals in its grace window → Final "beacon-only"; multisig Pause/Unpause with bounded budget | beacon reveal 14.7M at 1451965; Pause tx at 1451247 |
+
+Engine runs for Kilim · Niyet, Giornate II, Sima, Çınar and Ebru: 10 tokens each, Final 2/2, `TokenURI` bytes and traits
+identical to the TypeScript twin 10/10.
+
+</details>
+
+## Live deployment
+
+Namespace `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` on `onyx-1` (testnet; mainnet paths will differ, see Roadmap).
+Gallery home in gnoweb: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery ·
+core: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/core
+
+<details>
+<summary>Package paths</summary>
+
+| Component | Path |
+|---|---|
+| Site | https://sinopia.land |
+| gnoweb | https://onyx.testnets.gno.land |
+| core | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/core` |
+| mint | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/mint/v1` |
+| market | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/market/v1` |
+| reader | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/reader` |
+| gallery | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery` |
+| assets (upload stores) | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/assets/v1` |
+| upload engine | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/upload` |
+| engine interface | `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engine/v2` |
+| SVG allowlist | `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/safe/v2` |
+| media types | `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/media/v2` |
+| engine adapters | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/<name>` |
+
+</details>
+
+## Roadmap
+
+Mainnet needs a namespace (flat name `sinopia` requested through GovDAO; fallback: a registered nym name), the drand
+provider, an external review and a soak period on Onyx. Every month ends with a tagged release and public updates.
+
+<details>
+<summary>Monthly plan, December 2026 – March 2027</summary>
+
+| Month | Release | Planned content |
+|---|---|---|
+| December 2026 | Onyx: hackathon release | public repo; drand provider rehearsed on Onyx (R7: provider registered, keeper running, a drand-backed sale); beacon-only results get their own badge; first external engine authors invited through the guide |
+| January 2027 | Onyx: mainnet candidate | namespace request through GovDAO; external review of the core; deploy-gate checks added for the open Low/Info items; mainnet keys and 2/3 multisig ceremony; ≥ 7-day soak on Onyx |
+| February 2027 | mainnet launch (target; depends on review, namespace and package approval) | wave 1 (10 core packages), engines and uploads waves; drand added after its keeper runs green for a week; first mainnet collections |
+| March 2027 | mainnet: creators | engine licences in the Studio for third-party authors; Katman kit loader on the site; Çınar "today" view; collections by external artists |
+
+Dates are a plan, not a promise.
+
+</details>
+
+## License
+
+- **Code:** Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+- **Artworks:** what an engine draws is licensed as its manifest declares (the platform engines: `CC-BY-NC-4.0`); the Apache License does not cover it.
+- **Brand:** the Sinopia name, logo and brand assets are not licensed under the Apache License; all rights reserved.
+- **Third-party code:** `realms/p/drand/v0` is copied from the gno repository and keeps its own licence ([`realms/p/drand/v0/LICENSE.md`](realms/p/drand/v0/LICENSE.md)).
+
+## Credits
+
+- **Built on [gno.land](https://gno.land)**: the chain, VM, gnoweb and standard packages the realms build on (the site footer carries the same link, as the gno licence's attribution clause asks).
+- `p/drand/v0`: drand beacon verification from the gno repository (its own licence, see above).
+- Frontend: [Next.js](https://nextjs.org) (MIT), [React](https://react.dev) (MIT), [TanStack Query](https://tanstack.com/query) (MIT), [Zod](https://zod.dev) (MIT); dev tools: Tailwind CSS (MIT), TypeScript (Apache-2.0), ESLint (MIT), Vitest (MIT), jsdom (MIT).
+- Fonts: Space Grotesk and JetBrains Mono (SIL Open Font License 1.1), loaded through `next/font`.
+- Wallet: [Adena](https://www.adena.app) (users' browser extension; not bundled).
+
+## Team
+
+Built by Hazen Network Solutions, a Gno.land validator operator.
+
+[^engines]: The core page in gnoweb counts 16 engine records: these 14 plus two probe records registered by test
+    accounts acting as a third party during rehearsal R3 (squatting tests); one of them is deprecated.

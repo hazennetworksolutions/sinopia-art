@@ -1,0 +1,11 @@
+Sinopia
+Copyright 2026 Hazen Network Solutions
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE),
+except where a file or directory states otherwise:
+- realms/p/drand/v0 is copied from the gno repository and keeps its own licence
+  (realms/p/drand/v0/LICENSE.md).
+- Artworks produced by the engines are licensed as declared in each engine's
+  manifest (for example CC-BY-NC-4.0), not under the Apache License.
+- The Sinopia name, logo and brand assets are not licensed under the Apache
+  License; all rights reserved.
