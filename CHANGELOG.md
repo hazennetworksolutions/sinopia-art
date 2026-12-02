@@ -9,7 +9,7 @@ commits in this repository.
 
 ## Unreleased
 
-Nothing yet.
+- README: the Çınar and Pafta GIFs start and end on full frames.
 
 ## 3 December 2026: open-source release
 
