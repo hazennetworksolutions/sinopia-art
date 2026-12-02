@@ -1,0 +1,171 @@
+name: Deploy sinopia
+
+# Trigger: v* tags only. A push to main never deploys.
+# workflow_dispatch defaults to a DRY RUN (writes nothing on the server).
+# The server, user, SSH key and known_hosts come from repository secrets:
+# DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS. The key is restricted on the
+# server to a deploy gate that only accepts this site's upload and release commands.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (writes nothing on the server)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sinopia
+  cancel-in-progress: false
+
+env:
+  SITE_HOST: testnet.sinopia.land
+  # 'mock' shows the Preview data banner and noindex; 'live' reads the chain.
+  SITE_MODE: live
+  NEXT_PUBLIC_CHAIN_ID: onyx-1
+  # Live core: sinopia4 since 2026-11-28 (R9); sinopia3 stays readable on gnoweb.
+  NEXT_PUBLIC_PROFILE: onyx-1.sinopia4
+  MIN_FILES: '50'
+
+defaults:
+  run:
+    working-directory: frontend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release name and tag/package.json match
+        id: rel
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NO: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          V="v$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          if [ "$REF_TYPE" = tag ]; then
+            REL="$REF_NAME"
+            [ "$REL" = "$V" ] || { echo "::error::tag $REL != frontend/package.json $V"; exit 1; }
+          else
+            REL="manual-${RUN_NO}-${SHA:0:7}"
+          fi
+          case "$SITE_MODE" in mock|live) ;; *) echo "::error::SITE_MODE must be mock or live"; exit 1 ;; esac
+          echo "release=$REL" >> "$GITHUB_OUTPUT"
+          echo "Release: $REL  Mode: $SITE_MODE"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          # Unit tests pin their own profiles (sinopia3 suites + core4 suites); the build uses the live one.
+          NEXT_PUBLIC_PROFILE: ''
+
+      - name: Build
+        run: |
+          if [ "$SITE_MODE" = mock ]; then npm run build:mock; else npm run build; fi
+
+      - name: Build gates
+        run: bash ../deploy/site/build-gates.sh "$SITE_MODE" "$MIN_FILES"
+
+      - name: SSH setup
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+          echo "SSH_OPTS=-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" >> "$GITHUB_ENV"
+
+      - name: The server's release script matches this repository
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          WANT=$(sha256sum ../deploy/site/sinopia-release.sh | cut -d' ' -f1)
+          HAVE=$(ssh $SSH_OPTS "$TARGET" sinopia-release-sha256 | cut -d' ' -f1)
+          [ "$WANT" = "$HAVE" ] || { echo "::error::the server's sinopia-release differs from deploy/site/sinopia-release.sh (repo $WANT, server $HAVE); install it on the server first"; exit 1; }
+          echo "OK release script sha256 $HAVE"
+
+      # ---------------- DRY RUN ----------------
+      - name: DRY RUN - list the changes without writing
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          rsync -rptzn --itemize-changes --chmod=D755,F644 -e "ssh $SSH_OPTS" \
+            out/ "$TARGET:run-dry-${{ github.run_id }}/" > /tmp/dry.txt
+          echo "Entries to upload: $(wc -l < /tmp/dry.txt)"
+          {
+            echo '### Dry run done - nothing changed on the server'
+            echo "- Mode: $SITE_MODE"
+            echo "- rsync entries: $(wc -l < /tmp/dry.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ---------------- DEPLOY ----------------
+      - name: Upload (incoming/run-<id>)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          rsync -rptz --chmod=D755,F644 -e "ssh $SSH_OPTS" out/ "$TARGET:run-${{ github.run_id }}/"
+          echo "Uploaded run-${{ github.run_id }}"
+
+      - name: Release (atomic) + verify + roll back if needed
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          REL: ${{ steps.rel.outputs.release }}
+        run: ssh $SSH_OPTS "$TARGET" "sinopia-release $REL ${{ github.run_id }} $SITE_MODE"
+
+      - name: Final live check (through the CDN)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          set -uo pipefail
+          CHECKS=(
+            "/|15000|The chain draws every piece"
+            "/explore/|8500|<title>Explore"
+            "/collection/|8000|<title>Collection"
+            "/token/|8000|<title>Token"
+            "/mint/|8000|<title>Mint"
+            "/studio/|8000|<title>Studio"
+            "/robots.txt|15|User-agent"
+          )
+          FAIL=0
+          for c in "${CHECKS[@]}"; do
+            IFS='|' read -r p minb needle <<< "$c"
+            CODE=$(curl -s --retry 3 --retry-all-errors -o /tmp/chk -w '%{http_code}' --max-time 20 "https://$SITE_HOST$p" || echo 000)
+            SIZE=$(wc -c < /tmp/chk | tr -d ' ')
+            if [ "$CODE" != 200 ]; then echo "::error::$p -> code $CODE"; FAIL=1; continue; fi
+            if [ "$SIZE" -lt "$minb" ]; then echo "::error::$p -> body too small ($SIZE < $minb)"; FAIL=1; continue; fi
+            if ! grep -qF -- "$needle" /tmp/chk; then echo "::error::$p -> text missing: '$needle'"; FAIL=1; continue; fi
+            printf 'OK   %-14s %s, %s bytes\n' "$p" "$CODE" "$SIZE"
+          done
+          NF=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' --max-time 20 "https://$SITE_HOST/no-such-page-sinopia/" || echo 000)
+          if [ "$NF" != 404 ]; then echo "::error::a missing page returned $NF (want 404)"; FAIL=1; else echo 'OK   missing page -> 404'; fi
+          node ../deploy/site/check-csp-live.mjs "$SITE_HOST" || FAIL=1
+          [ "$FAIL" = 0 ] || { echo '::error::live site check failed'; exit 1; }
+          {
+            echo '### Deploy done'
+            echo "- Release: **${{ steps.rel.outputs.release }}** · Mode: $SITE_MODE"
+            echo '- 7 targets: code + size + text; a missing path is 404; CSP hash check (through the CDN)'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,8 @@ commits in this repository.
 ## Unreleased
 
 - README: the Çınar and Pafta GIFs start and end on full frames.
+- The site deploy workflow now runs from this repository: a `v*` tag builds, checks and releases the site. The
+  server, user and key come from repository secrets; nothing about the host is in the code.
 
 ## 3 December 2026: open-source release
 
