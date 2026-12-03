@@ -11,8 +11,7 @@ commits in this repository.
 
 ### Changed
 
-- README: the Team section names the networks Hazen Network Solutions validates (Gno.land and AtomOne, mainnet
-  and testnet).
+- README: the Team section names the networks Hazen Network Solutions validates (Gno.land and AtomOne mainnet).
 
 ## Site 0.9.15 (3 December 2026)
 
