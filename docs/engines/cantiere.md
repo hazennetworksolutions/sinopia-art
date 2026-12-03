@@ -78,15 +78,15 @@ Score = sum of per-value scores (Ruin 3, Night 3, Basalt 2, Heavy 2, Roof Garden
 - The faces carry a thin ink outline (one `<g stroke>`), replacing per-top strokes.
 Output is therefore not byte-compatible with `cantiere.py`; the Gno engine + TS twin are the reference.
 
-## To integrate (not done here: files outside this engine's scope)
-1. the private sinopia3 deploy tool: add both packages to `PKGS`; addpkg p/ + adapter + `Register` in **one** tx
-   (code review L3 squatting), then `ClaimEngine` from the author key; check `VerifyEngine`.
+## Integration steps
+1. the sinopia3 deploy script (kept outside this repository): add both packages to `PKGS`; addpkg p/ + adapter + `Register` in **one** tx
+   (against squatting), then `ClaimEngine` from the author key; check `VerifyEngine`.
 2. `frontend/src/engines/localArt.ts`: add to `BUNDLED`. It is a params engine, so it needs the planned
    `render(seed, params)` signature and the `params !== ""` trust rule relaxed (per-render verification);
    with `params === ""` it works with today's code via `(seed) => cantiereSvg(seed)`.
 3. `frontend/src/engines/studio.ts` `LOCAL_ENGINES`: register for instant Studio previews and local trait
    distribution (`cantiereTraits(seed, params)`).
-4. Collection plan (koleksiyon-fikirleri §4): supply 200, fixed 20 GNOT.
+4. Collection plan: supply 200, fixed 20 GNOT.
 
 ## Open issues
 - On-chain gas not measured (test VM only); Register and TokenURI should be simulated on Onyx before launch.
@@ -94,12 +94,12 @@ Output is therefore not byte-compatible with `cantiere.py`; the Gno engine + TS 
   more, consider a smaller `a` (bay width) cap for n = 8 Painted Plaster at Night (the worst case).
 - QuickLook/WebKit renders the skewed patterns correctly; other renderers (wallets) not checked (hypothesis).
 
-## sinopia4 (engine/v2 re-issue, 2026-11-10, WP-E)
+## sinopia4 (engine/v2 re-issue, 2026-11-10)
 - `p/art/cantiere/v1` imports `engine/v2`; render code byte-for-byte unchanged (only the import, `License: "CC-BY-NC-4.0"` and
   `Kind: engine.KindSVG` in `Manifest()`), fingerprint unchanged (golden tests, adapter `TestFingerprintReserved`,
   core's reserved table, TS twin).
 - Adapter `r/engines/cantiere`: seven engine/v2 methods (`TraitTypes` = manifest list, `CheckLaunch` nil, `Media{}`),
   `config.gno` (`author` = engine-author key, `AuthorFeeBps` 100), no plan-B reads; `Register(cur)` must be signed by the
-  engine-author key (reserved fingerprint, I-14).
-- Gas with `p/safe/v2` (test VM, runs `wpe-1`/`wpe-2`): no `// Gas:` locks (probes in `cantiere_test.gno`); TestGasRegisterSample 69.1M cycles in run `wpe-1`.
+  engine-author key (reserved fingerprint).
+- Gas with `p/safe/v2` (test VM): no `// Gas:` locks (probes in `cantiere_test.gno`); TestGasRegisterSample 69.1M cycles.
 - **Register (adapter, test VM): 82.5M** (`z1_register_gas_filetest` − `z0_baseline`); the sinopia3 numbers above are history.

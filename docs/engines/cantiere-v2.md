@@ -114,7 +114,7 @@ passes the token id on `TokenURI`/`TokenMetadata`; `RenderWith`/`RenderWithInput
 
 `MaxSVGBytes` = 28,672 (the budget; ~28 % above the measured max). Sample (fingerprint) render 16,490 B.
 
-## Gas (gno v1.7.0, `gno-eng-cantiere`, filetest `Gas:`; runs `eng-cantiere-1`/`-2`)
+## Gas (gno v1.7.0, filetest `Gas:`)
 | What | Gas |
 |---|---|
 | z0 baseline (package load + trivial call) | 1.12M |
@@ -134,8 +134,8 @@ Hypothesis for chain gas: add tx overhead and package loading, ~+25–30M per Re
 (`GOLDEN`): SampleInput (+ canonical defaults), SampleSeed(0..15) with TokenID i+1, the largest default seed and the
 largest of each plan, the largest params render, Crane, Festival at night, Ruin at night, Twin Towers citadel, a
 Mythic, Birds on the coast, Fog with dome and bell tower, a 3-storey town, empty and non-hex seeds, TokenID edge
-cases (99999, 100000 → PROVA, `c/7`, `""`, `0042`) and six params combinations. They passed in Gno (run
-`eng-cantiere-1`) and vitest; a Go transliteration of `cantiere.gno` (stub engine package) matched the TS twin byte
+cases (99999, 100000 → PROVA, `c/7`, `""`, `0042`) and six params combinations. They passed in Gno and
+vitest; a Go transliteration of `cantiere.gno` (stub engine package) matched the TS twin byte
 for byte on 3,000 renders (default and pinned params, empty/non-hex seeds, odd token ids).
 
 ## Fingerprint
@@ -148,12 +148,12 @@ Hill Town / Basalt / Noon / Heavy / Tower / Festival / 7 storeys / Rare; title b
 - `<use href>` is SVG2 plain `href` (as Kilim's fringe); very old renderers may drop the window shapes inside the
   patterns, the walls stay (hypothesis).
 - Gas pins are exact; re-pin with `-update-golden-tests` if the gno build changes.
-- Core's own suite was not run in `gno-eng-cantiere`; core and its imports were only synced from this repo
+- Core's own suite was not run in the engine's test tree; core and its imports were only synced from this repo
   (including `r/engines/upload`, which is stale in the base tree) so the adapter compiles. Core is not changed.
 
 ## Integration
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is outside this task's files; the integration step adds it.
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below.
 1. **Fingerprint reservation** (`realms/r/core/config.gno` `reservedFingerprints`): name `cantierev2`, fingerprint
    `4f16ecd23307b6f08a518d36adf908cb7d7999d1cb4d62c5cc68ce9b4d4a2c1c`, author = `platformAuthor` (the adapter's
    `author`, `// stage:engineAuthor`). Reserve before the p/ package is public.

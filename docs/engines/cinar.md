@@ -41,7 +41,7 @@ Read from `realms/r/core/tokens.gno` `tokenInput` and `engines.gno` `studioInput
 
 Studio / `core.RenderWith` / `TraitsWith`: SampleInput with `Height = now`, MintHeight = LastMoveHeight = 1. So the
 Studio preview is a tree of age `now/24,000` days (Onyx at 1.06M ≈ 44 days "Young"; gnoland-1 at 1.48M ≈ 61 days),
-first owner, today's season. Before Final tokens cannot move (I-11), so Moves = 0 until reveal.
+first owner, today's season. Before Final tokens cannot move, so Moves = 0 until reveal.
 
 Normalisation (both ports, `ClockOf` / `cinarClock`): every field clamped to 0..2^32−1 (core stores u32), then
 `MintHeight ≤ Height`, `MintHeight ≤ LastMoveHeight ≤ Height` enforced. Any `RenderWithInput` value renders.
@@ -114,7 +114,7 @@ Changed / added (deliberate):
 
 Manifest `MaxSVGBytes` = 28,672 (budget 28 KB; ~27 % headroom). Young trees are 4–12 KB.
 
-## Gas (gno v1.7.0 test VM, `gno-eng-cinar`, runs `eng-cinar-3..5`)
+## Gas (gno v1.7.0 test VM)
 
 | What | Filetest | Gas (raw) | minus baseline |
 |---|---|---|---|
@@ -146,9 +146,9 @@ Go build of `cinar.gno` also matched the twin on 603 random inputs.
 > each token's first owner (`core.FirstOwner`, `TokenState.firstOwner`, `engine.Input.FirstOwner`). A distinct-owner
 > count was **not** added (it needs a per-token owner history, unbounded storage; see that file). Cinar v1 is frozen and
 > reads neither; a later Cinar version could use `Input.FirstOwner` (e.g. "still with its first owner").
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
+> **Applied 2026-11-11** by the integration step.
 
-What the integration step must add (this task did not touch shared files):
+What the integration step added:
 
 1. **Fingerprint reservation** — `realms/r/core/config.gno` `reservedFingerprints`:
    `{"cinar", "95d4922c9f9cdb02ab96e88c1628deb179ebb8d327054ab64d12040b38c00e83", platformAuthor}`.

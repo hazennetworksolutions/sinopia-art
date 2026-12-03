@@ -115,9 +115,9 @@ measured max, inside the 28 KB budget. Allowlist: every render passes `p/safe/v2
 seeds + 5 params sets × 30 + conformance; TS `assertSvg` twin on 1,200 renders in vitest (900 default + 300 params), and
 locally (node, `assertSvg.ts`) on 5,000 default seeds: 0 problems, max 19,212 B.
 
-## Gas (gno v1.7.0, test VM, `gno-eng-giornatev2`)
+## Gas (gno v1.7.0, test VM)
 
-Runs `eng-giornatev2-3` (measure) and `eng-giornatev2-4` (pinned `// Gas:` locks, all green). Whole-program filetest gas.
+Two runs: one to measure, one with pinned `// Gas:` locks (all green). Whole-program filetest gas.
 
 | Measurement | Gas | Budget |
 |---|---|---|
@@ -152,11 +152,11 @@ adapter's `TestFingerprint`; equal in the Gno goldens and the TS twin.
   files (one error in another agent's `rubricav2.ts`, `prefer-const` at 538 — not mine, not touched).
 
 ## Integration (for the integration step; shared files I did not edit)
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
+> **Applied 2026-11-11** by the integration step.
 
 1. **Fingerprint reservation** — `realms/r/core/config.gno` `reservedFingerprints`: add
    `{"giornatev2", "d4e4e9e530cc25a7ecaba21bc44444cd7958b112d6981a7b094883257321f3b1", platformAuthor}` (before any deploy:
-   I-14 squat protection). The adapter test already accepts both states (`reservation` `"source"` when reserved, `""`
+   squat protection). The adapter test already accepts both states (`reservation` `"source"` when reserved, `""`
    when not; `ReservedAuthor(fp)` must then equal `author`).
 2. **Static denied payees** — core `staticDeniedRealms`: add `engines/giornatev2`.
 3. **Registry / site** — `frontend/src/engines/bundled.ts` `ENGINE_TWINS[platformEngineId("giornatev2")]`:

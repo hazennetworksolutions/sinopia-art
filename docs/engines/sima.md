@@ -19,7 +19,7 @@ Module paths: `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia/art/s
 ## Fingerprint
 Sample render (`SampleInput()`, params `""`): **3,835 B, sha256 `bbc39e8daf3e8c4501ebb1130b7990d7151b52d4623e2ca3de9eaf2f6633f7cc`**
 (Tangerine & Teal / Plain / Bean / Buzz / Sly / Jacket / None / Clean). Printed and asserted by the art test
-(`TestFingerprint`), the adapter test and the TS twin test. Not yet in core's reserved table (see Integration).
+(`TestFingerprint`), the adapter test and the TS twin test. Reserved in core's source (see Integration).
 
 ## How it draws (technical)
 - Canvas 600×600. RNG = every Sinopia engine's (FNV-1a over the seed, splitmix64); traits from `seed|traits`
@@ -91,7 +91,7 @@ every other trait of a seed is unchanged (tested over 200 seeds in Gno and for a
 
 Manifest `MaxSVGBytes` = 12,288 (2.3× the measured max; brief cap 28 KB).
 
-## Gas (test VM, gno v1.7.0, tree `gno-eng-sima`, run `eng-sima-2`, rc 0)
+## Gas (test VM, gno v1.7.0)
 | What | Filetest | Gas | minus baseline |
 |---|---|---|---|
 | Art baseline | `p/art/sima/v1/z0_baseline` | 1,110,109 | — |
@@ -113,9 +113,9 @@ trait table, the largest of 10,000, empty seed, non-hex seed `çü|sima`, four `
 run, a native Go build of `sima.gno` matched the TS twin on 3,003 inputs (traits, length, sha256).
 
 ## Tests run
-- Gno (`TREE=gno-eng-sima`): run `eng-sima-1` synced `types/v2`, `safe/v2`, `engine/v2`, `r/core` and
+- Gno: a first run synced `types/v2`, `safe/v2`, `engine/v2`, `r/core` and
   the two sima packages (those base packages: ok; `r/core` did not lint in that tree because the tree's stale
-  `r/engines/upload` is still on types/v1 — not a sima file, core's suite was not this task); run `eng-sima-2`:
+  `r/engines/upload` is still on types/v1 — not a sima file; core's suite runs separately); second run:
   `gno lint` clean, `p/art/sima/v1` ok, `r/engines/sima` ok, **rc 0**.
 - Frontend: `npx vitest run src/engines/sima.test.ts` 38/38 passed; `npm run typecheck` clean; eslint on the two
   sima files clean. `npm run lint` over the repo shows two problems in other agents' files (`giornatev2.ts` unused
@@ -127,8 +127,8 @@ run, a native Go build of `sima.gno` matched the TS twin on 3,003 inputs (traits
 - Gas locks are exact; re-pin with `-update-golden-tests` if the gno build changes.
 
 ## Integration
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is for the integration step (shared files this task must not edit):
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below:
 1. **Fingerprint reservation:** add `{name: "sima", fingerprint: "bbc39e8daf3e8c4501ebb1130b7990d7151b52d4623e2ca3de9eaf2f6633f7cc", author: platformAuthor}`
    to `realms/r/core/config.gno` `reservedFingerprints` (or, if not reserved in source, `ReserveFingerprint` before
    publishing the p/ package). **Then update the adapter test** `realms/r/engines/sima/sima_test.gno`:

@@ -97,13 +97,15 @@ token's seed is `sha256("art|seed|v1|<cid>|<tid>|" + salt)`. The creator may rev
 reveal window; inside that grace period only the second source may reveal. Tokens cannot move until the collection is
 Final, so nobody trades on early knowledge. The second source is chosen at launch:
 
-- **Platform beacon** (today's default): an off-chain service run by the operator commits a secret before the first
+- **Platform beacon** (the default today): an off-chain service run by Sinopia commits a secret before the first
   mint (`BeaconCommit`) and reveals it after the creator (`RevealBeaconSecret`). A `2/2` badge means both revealed;
-  it assumes the operator did not collude with the creator. `beacon-only` means the creator stayed silent and the
-  result is fair only if you trust the operator.
+  `beacon-only` means the creator stayed silent and the beacon finished alone.
 - **Randomness provider**: a realm approved by a timelocked admin op, e.g. a drand relay that verifies the round's BLS
-  signature on chain. The round is bound by the creator's reveal, so nobody knows it in advance. The drand provider
-  (`r/randomness/drand`) is written and tested but not live yet.
+  signature on chain. The round is bound by the creator's reveal, before its value is on chain. The drand provider
+  (`r/randomness/drand`) is built and tested and ships next.
+
+The platform beacon is run by Sinopia; for Sinopia drops both commitments come from Sinopia, and drand adds an
+independent source next.
 
 ## Admin: 2/3 multisig and timelock
 

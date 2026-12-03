@@ -79,21 +79,21 @@ proportional to z5). `deploy-onyx.sh`'s 400M gas-wanted for Register is **not en
 Worst TokenURI/RenderWith ~0.75-0.8B (hypothesis: z3 plus core's base64 and lookup), under the 1B target and 3B query cap.
 TraitCounts at 500 tokens ~290M engine-side.
 
-## Integration still to do (not my files)
+## Integration steps
 1. `localArt.ts` `BUNDLED` and `studio.ts` `LOCAL_ENGINES`: add `render`/`rubricaSvg` keyed by the adapter path.
-   `BundledEngine.render(seed)` has no params argument and trust requires `params === ""` (engine-constraints §4); the
+   `BundledEngine.render(seed)` has no params argument and trust requires `params === ""` (engine constraints); the
    twin already takes `(seed, params)`.
 2. `deploy-onyx.sh` `PKGS`: add the p/ and r/ packages; Register gas-wanted ~850M; publish p/ + adapter + Register in
-   one tx (code review L3 squatting), then `ClaimEngine` from the author key.
+   one tx (against squatting), then `ClaimEngine` from the author key.
 3. Size knobs if gas must drop: `GlyphBudget`/`GlossBudget` (24 B and ~0.8M gas per placed glyph incl. AssertSVG).
    Lowering them changes outputs, so it must happen before deploy and the golden vectors must be regenerated.
 
-## sinopia4 (engine/v2 re-issue, 2026-11-10, WP-E)
+## sinopia4 (engine/v2 re-issue, 2026-11-10)
 - `p/art/rubrica/v1` imports `engine/v2`; render code byte-for-byte unchanged (only the import, `License: "CC-BY-NC-4.0"` and
   `Kind: engine.KindSVG` in `Manifest()`), fingerprint unchanged (golden tests, adapter `TestFingerprintReserved`,
   core's reserved table, TS twin).
 - Adapter `r/engines/rubrica`: seven engine/v2 methods (`TraitTypes` = manifest list, `CheckLaunch` nil, `Media{}`),
   `config.gno` (`author` = engine-author key, `AuthorFeeBps` 100), no plan-B reads; `Register(cur)` must be signed by the
-  engine-author key (reserved fingerprint, I-14).
-- Gas with `p/safe/v2` (test VM, runs `wpe-1`/`wpe-2`): z0 0.96M → 1.00M · z1 Register engine side 584.6M → **122.9M** · z2 worst raw render 84.3M → 84.3M · z3 worst TokenURI engine side 730.6M → **153.0M** · z4 100× Traits 59.1M → 59.1M · z5 Genesis calibration 130.8M → 53.3M.
+  engine-author key (reserved fingerprint).
+- Gas with `p/safe/v2` (test VM): z0 0.96M → 1.00M · z1 Register engine side 584.6M → **122.9M** · z2 worst raw render 84.3M → 84.3M · z3 worst TokenURI engine side 730.6M → **153.0M** · z4 100× Traits 59.1M → 59.1M · z5 Genesis calibration 130.8M → 53.3M.
 - **Register (adapter, test VM): 135.4M** (`z1_register_gas_filetest` − `z0_baseline`); the sinopia3 numbers above are history.

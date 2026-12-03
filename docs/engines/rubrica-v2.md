@@ -2,7 +2,7 @@
 
 *2026-11-11. Port of the gallery prototype "Rubrica v2 · Living Language" (internal art-direction gallery) to a
 frozen Gno art package, a stateless engine/v2 adapter and a byte-identical TypeScript twin. Measured on the test VM
-(tree `gno-eng-rubricav2`) (gno v1.7.0, run `eng-rubricav2-9`, all green) and locally (vitest, a Go build of
+(gno v1.7.0, all green) and locally (vitest, a Go build of
 the Gno source). Anything not measured is marked **hypothesis**.*
 
 ## Files
@@ -70,14 +70,14 @@ rarity is computed from the final traits.
 `realms/p/art/rubrica/v2/rubrica_test.gno` `goldens` = `frontend/src/engines/rubricav2.test.ts` `GOLDEN`: 40 rows
 (seed | params | TokenID | TraitString | bytes | sha256): row 0 = `engine.SampleInput()` (fingerprint), rows 1-24 =
 `SampleSeed(0..23)` with TokenID i+1, edge seeds (`""`, all-zero, all-f, `"çü"`), edge token ids (0, 1, 99999, 100000,
-3888, `abc`, `""`), the largest leaf found (row 32) and 8 forced-params rows. Green in Gno (`eng-rubricav2-9`) and
+3888, `abc`, `""`), the largest leaf found (row 32) and 8 forced-params rows. Green in Gno and
 vitest. Before that, a Go build of the Gno source matched the TS twin byte for byte on 3,000 default seeds + 5 x 600
 forced-params seeds.
 
 ## Fingerprint
 Sample render (`SampleInput`, params `""`, TokenID "0"): 19,736 B, Angular / Glossed / Lombards / Purple / Snail /
 Fine / 18 letters / Legendary. **sha256 `94976a6b2ff033d26c685fca5ad8a0feb1023b795a7af7cf84fd6c2d7733959f`**
-(printed by `TestFingerprint` in both Gno packages; not yet in core's reserved table).
+(printed by `TestFingerprint` in both Gno packages; reserved in core's source since the integration step).
 
 ## Size (bytes)
 | Set | min | p50 | p99 | max |
@@ -90,7 +90,7 @@ Fine / 18 letters / Legendary. **sha256 `94976a6b2ff033d26c685fca5ad8a0feb1023b7
 All Gno outputs tested pass `engine.CheckSVG`; all TS outputs pass the TS allowlist twin. `MaxSVGBytes` 28,672 = 1.12x
 the measured max; `WordBudget` (500 placed words per leaf; it binds only on the densest glossed leaves) bounds the text bytes.
 
-## Gas (filetests, test VM, gno v1.7.0, run `eng-rubricav2-9`)
+## Gas (filetests, test VM, gno v1.7.0)
 | Filetest | Gas | Net |
 |---|---|---|
 | art z0 baseline (load, Manifest) | 1.05M | — |
@@ -112,8 +112,8 @@ with a slice of a constant "00".."99" table, inlining splitmix into `n`, drawing
 sums (same index as the linear scan), precomputing word widths and writing one string per line instead of one
 `Builder` call per token cut it to 83M with byte-identical output.
 
-## Integration (for the integration step; not my files)
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
+## Integration
+> **Applied 2026-11-11** by the integration step.
 1. **Core reserved table** (`realms/r/core/config.gno` `reservedFingerprints`): add
    `{"rubricav2", "94976a6b2ff033d26c685fca5ad8a0feb1023b795a7af7cf84fd6c2d7733959f", platformAuthor}`; and
    `staticDeniedRealms`: add `"engines/rubricav2"`. The adapter test already accepts `"reservation":"source"` once the

@@ -1,9 +1,9 @@
 # Engines: index
 
-*Updated 2026-11-11 (ten v2/new engines integrated, `integration-2026-11.md`); 2026-11-10 (sinopia4 / engine/v2 re-issue, WP-E). Measured values come from the per-engine notes (gno v1.7.0 on the test VM, TS twins under
+*Updated 2026-11-11 (ten v2/new engines integrated); 2026-11-10 (sinopia4 / engine/v2 re-issue). Measured values come from the per-engine notes (gno v1.7.0 on the test VM, TS twins under
 vitest); anything else is marked hypothesis. Constraints every engine must meet: `write-an-engine.md` and `../../realms/README.md`.*
 
-> **Public snapshot note.** Ops and deploy tooling (`scripts/deploy-*.sh`, `e2e-onyx.sh`, `scripts/showcase-onyx.sh`, the platform beacon service), the internal work-package notes (`docs/mainnet/wp-*`, the internal mainnet plan, `docs/onyx-mvp-results.md`, the design document cited as "design §n" or "§n", the storage-cost analysis and the wallet-hardening notes) and the security review reports referenced below are not part of this repository.
+> **About this repository.** This is Sinopia's development repository. Ops and deploy tooling (the deploy, rehearsal and smoke-test scripts, the platform beacon service) and internal planning and measurement notes are kept outside it; where this page refers to them, it names them in plain words.
 
 | Engine | Notes | Art package (`p/`) | Adapter (`r/`, engine id) | Params | Sample fingerprint (sha256) | MaxSVGBytes | Register gas wanted (sinopia3) | Register, test VM (sinopia4, safe/v2) | Author fee |
 |---|---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ vitest); anything else is marked hypothesis. Constraints every engine must meet:
 ### v2 signature engines and new engines (sinopia4 only, integration 2026-11-11)
 
 Register = `z1_register_gas` − `z0_baseline` of the adapter (test VM, gno v1.7.0, with the fingerprint in core's reserved
-table, run `eng-int-2`); worst read = the engine's worst `TokenURI`/`RenderWith` path through core as measured in its
+table); worst read = the engine's worst `TokenURI`/`RenderWith` path through core as measured in its
 notes (hypothesis where marked); `registerGas` = gas-wanted in `deploy/realms/onyx-1.sinopia4.json` (max of the notes and
 1.5 × test VM + 30M; hypothesis until measured on chain). All: licence `CC-BY-NC-4.0`, author fee 1 %, `Kind` svg, wave 5.
 
@@ -69,18 +69,18 @@ and the engine ids under `…/sinopia3/engines/<name>`; those records stay reada
 - Art packages keep their path `art/<name>/v1` and import `engine/v2`; the render code is byte-for-byte unchanged (diff =
   import line, `License`, `Kind: engine.KindSVG`), so the six fingerprints above did not move (verified in the Gno tests,
   core's reserved table in `realms/r/core/config.gno` and the TS twin goldens).
-- License `CC-BY-NC-4.0` (all six, decision §6-3), in the art package's `Manifest()`.
+- License `CC-BY-NC-4.0` (all six, a platform decision), in the art package's `Manifest()`.
 - Adapters implement the seven engine/v2 methods: `TraitTypes(params)` = the manifest list (static), `CheckLaunch` = nil,
   `Media` = `engine.Media{}`. Per-chain values in each adapter's `config.gno`: `author` (`// stage:engineAuthor`, the
   platform engine-author key = core `platformAuthor`) and `AuthorFeeBps` (Genesis 0, the five showcase engines 100,
-  decision §6-4). The plan-B reads `RenderSeed`/`TraitsSeed` are gone (M-20): read through `core.RenderWith` /
+  a platform decision). The plan-B reads `RenderSeed`/`TraitsSeed` are gone: read through `core.RenderWith` /
   `core.EngineTraits` / `core.TokenURI`.
 - `Register(cur)` stays an explicit call: `core.RegisterEngine(cross(cur), impl{}, "")`. The fingerprints are reserved in
-  core's source (I-14), so only a tx **signed by the engine-author key** registers them (anyone else: "is reserved for").
-- Register gas column = `z1_register_gas_filetest` minus `z0_baseline` per adapter (test VM, gno v1.7.0, run `wpe-3`);
+  core's source, so only a tx **signed by the engine-author key** registers them (anyone else: "is reserved for").
+- Register gas column = `z1_register_gas_filetest` minus `z0_baseline` per adapter (test VM, gno v1.7.0);
   on chain add tx overhead, package loading and storage (sinopia3: Genesis 155M on chain vs 130.8M for its engine
-  side in the test VM, `rubrica/v1/z5`; Kilim 527M vs 496M) — so expect roughly +25–30M per Register (hypothesis until R-step
-  measurements on Onyx). Details: `../mainnet/wp-e-notes.md`.
+  side in the test VM, `rubrica/v1/z5`; Kilim 527M vs 496M) — so expect roughly +25–30M per Register (hypothesis until
+  measured on Onyx).
 
 ## Params rule (all five; the v2/new engines follow the same rule, Katman: `{"store":<n>,"palette":"…"}`)
 `ValidateParams` accepts `""` and exactly Studio's `encodeParams` output: `JSON.stringify` of the values in schema
@@ -104,9 +104,9 @@ draws, so the other traits of a seed never move; rarity is recomputed from the f
   params renders), plus each engine's own golden-vector test.
 
 ## Deploy and check
-sinopia4+: the private deploy tool (`deploy <wave>`, `register <engine>` with the author key; WP-H). sinopia3:
-the private sinopia3 deploy tool (`PKGS` and `register_gas`): each engine's p/ art right before its adapter, then Register +
-ClaimEngine at once (code review L3; a single multi-message tx is impossible under Onyx's inert submission policy, see
+sinopia4+: the chain-generic deploy tool, kept outside this repository (`deploy <wave>`, `register <engine>` with the
+author key). sinopia3: the sinopia3 deploy script (`PKGS` and `register_gas`): each engine's p/ art right before its
+adapter, then Register + ClaimEngine at once (to keep the window for a squatter short; a single multi-message tx is impossible under Onyx's inert submission policy, see
 `../../realms/README.md` "Deploy order"). `deploy-onyx.sh check` prints each `core.Engine` record, `VerifyEngine`, the
 expected fingerprint, author/claimed checks, and scans `core.Engines` for our fingerprints at other paths.
 Smoke test after deploy: `e2e-onyx.sh engine <name> [params]` (small free collection → Final → `TokenURI` and

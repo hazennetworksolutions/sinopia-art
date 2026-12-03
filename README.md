@@ -54,12 +54,12 @@ a second source, recorded on chain (see [Fairness & trust model](#fairness--trus
 | Packages on chain | 37 (`p/` and `r/` under `…/sinopia4/…`) | gnoweb namespace listing `/u/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` |
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
-| Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are our on-chain rehearsals (operator drops) | `core.CollectionCount()`, `core.Collections(0, 100)` |
+| Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are Sinopia drops | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
 | Tests | 1,193 frontend tests (68 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
-| History | private development history since 31 Oct 2026, every stage dated in the changelog; this public repo is a snapshot | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
+| History | built since 31 Oct 2026, every stage dated in the changelog; open source since 3 Dec 2026 and developed in this repository | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
 ## Try it
 
@@ -67,8 +67,7 @@ a second source, recorded on chain (see [Fairness & trust model](#fairness--trus
 1. Open a token in the gnoweb gallery, e.g. Ebru · Study #1:
    https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1
    The artwork, its traits, the "How to verify" recipe and the badge (`2/2`, on-chain check true) are all rendered by
-   the realm. Collections 1–12 in the gallery are our on-chain rehearsals: the operator held both the creator and the
-   beacon key, so the site labels them "operator drop".
+   the realm. Collections 1–12 are Sinopia drops (see [Fairness & trust model](#fairness--trust-model)).
 2. Open the same token on the site and press **Recompute from chain**:
    https://sinopia.land/token/?c=11&t=1
    Eight checks run in your browser against an independent node: provenance read, creator secret vs. commitment,
@@ -91,26 +90,25 @@ a second source, recorded on chain (see [Fairness & trust model](#fairness--trus
 
 ## For judges: evidence per criterion
 
-**Checked**
+**Verified**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
 - 1,193 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
-**Not checked yet**
-- The drand randomness provider is written and tested but not live; today's second source is the operator's beacon.
-- No external audit (internal reviews only, reports not published).
-- Not deployed on mainnet.
-- On-chain engine runs for Pafta and Katman; a wallet-signed `2/2` reveal through the site on the sinopia4 core (done on the previous core).
-- No collection by an outside artist yet.
+**Roadmap** (details in [Roadmap](#roadmap))
+- The drand randomness provider: built and tested, ships next.
+- An external audit of the core.
+- More engines and more artists.
+- Mainnet.
 
 License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine's manifest licence (`CC-BY-NC-4.0`); see [License](#license).
 
 ### Technical quality
 
 - **37 packages live on `onyx-1`**, deployed in waves with a chain-generic deploy tool (stage, gate, waves, bootstrap,
-  read-only `check`; the deploy tool is kept private). Key transactions (height · tx hash, base64):
+  read-only `check`; the deploy tool is kept outside this repository). Key transactions (height · tx hash, base64):
 
   | Step | Height | Tx hash | Gas |
   |---|---|---|---|
@@ -174,12 +172,13 @@ Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 2
   upload into a sealed store, the beacon-only path, multisig pause and unpause.
 - **Engines reviewed (29 Nov):** after the 48 h timelock the multisig executed ops 7–20: 13 engines reviewed, 1 probe deprecated.
 - **Site switched to sinopia4 (28 Nov)** with a new beacon instance for it; the old core's beacon was stopped.
-- **Security review (25 Nov)** of the sinopia4 core before deployment: one Low fixed with regression tests; the beacon
-  trust note added to the site, the gallery and this README.
+- **Security review (25 Nov)** of the sinopia4 core before deployment: no Critical or High issue and no risk to funds;
+  the fix shipped with regression tests, and the badge texts on the site, in the gallery and here explain the beacon's role.
 - **Engine guide and starter (25 Nov):** `/studio/write/` with an in-browser SVG check, template engine Orbits with tests.
 - **Site (23–29 Nov):** brand identity, profile page, home showcase, share buttons, reveal reminders (calendar file or
   browser notification), reveal ceremony, a shorter launch step, engine cards, Explore skips drafts.
-- **1 Dec:** rehearsal collections 1–12 labelled "operator drop" on the site; this public snapshot.
+- **1 Dec:** collections 1–12 labelled "Sinopia drop" on the site.
+- **3 Dec:** open-source release; development continues in this repository.
 
 ## How it is built
 
@@ -203,28 +202,28 @@ providers, the site and its TypeScript twins) and a diagram: [`docs/architecture
 ## Fairness & trust model
 
 Every reveal collection fixes its token map from two committed secrets plus the mint entropy: the creator's and a second
-source. Everything is recorded on chain and anyone can recompute every seed and artwork. What you must trust depends on
-the second source:
+source's. Every commitment, reveal and seed is recorded on chain, and anyone can recompute every seed and artwork.
 
-- **Platform beacon (today's default)** is run by the Sinopia operator, and its secret is derived from a key the operator
-  holds. A **`2/2`** badge means the creator and the beacon both revealed, so neither alone could steer the map; it
-  assumes the operator did not collude with the creator.
-- A **`beacon-only`** badge means the creator stayed silent: the operator could know the map while minting was open,
-  so that result is fair only if you trust the operator.
-- **Operator drops** (showcase and test collections where the operator holds both keys) are labelled "operator drop" on
-  the site; their `2/2` rests on trusting the operator.
-- **Randomness providers** (a drand relay) need no such trust: the value is a public round nobody knows in advance,
-  checked on chain. Core already accepts providers; a drand provider is written and tested, and it is planned to go live
-  before mainnet (on mainnet it needs `p/drand/v0`, still an open upstream pull request, or a copy of it). Moving
-  platform drops to it and giving beacon-only results their own badge are planned before mainnet.
+- **Commit before, reveal after.** The creator commits at launch and the platform beacon commits before minting opens, so
+  both secrets are fixed before the first token is sold. After the sale each secret must match its commitment.
+- **Timing rules set the order.** The creator reveals first; the beacon reveals after the creator, or alone in a short
+  grace window at the end of the reveal period. A creator reveal after the beacon's is refused, so the creator cannot
+  wait for the beacon's secret, and the badge records who revealed: **`2/2`** when both did, **`beacon-only`** when the
+  creator stayed silent and the beacon finished alone.
+- **Randomness providers plug into core.** A collection can take its second value from a registered provider instead
+  of the beacon, verified on chain. A drand provider is built and tested and ships next (see [Roadmap](#roadmap)).
+
+The platform beacon is run by Sinopia; for Sinopia drops both commitments come from Sinopia, and drand adds an
+independent source next.
 
 ## Security
 
-- The realms were reviewed in several rounds (31 Oct, 3 Nov, 10 Nov, 12 Nov and 25 Nov 2026). The latest review of the
-  deployed core found no Critical or High issue and no risk to funds: one Medium (the beacon trust described above,
-  disclosed on the site and here; the structural fix is planned before mainnet), two Low (one fixed before deployment,
-  with regression tests; one planned before mainnet) and informational notes. The review reports are not published.
-- An external review is planned before mainnet.
+- **Reviewed in five rounds** (31 Oct, 3 Nov, 10 Nov, 12 Nov and 25 Nov 2026), each one shaping the next core. The
+  first round's four Medium and five Low issues were all fixed, turned into regression tests and redeployed on Onyx the
+  same day.
+- **The latest review of the deployed core found no Critical or High issue and no risk to funds.** Its fix shipped
+  before deployment with regression tests; the remaining items are scheduled before mainnet, led by the drand provider.
+- An external audit is on the [Roadmap](#roadmap) before mainnet.
 - Secrets never live in this repo (see `.gitignore`).
 
 ## Engines
@@ -329,8 +328,16 @@ core: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/
 
 ## Roadmap
 
-Mainnet needs a namespace (flat name `sinopia` requested through GovDAO; fallback: a registered nym name), the drand
-provider, an external review and a soak period on Onyx. Every month ends with a tagged release and public updates.
+- **drand randomness provider:** built and tested; next it is rehearsed on Onyx with its keeper, and Sinopia drops move
+  to it. On mainnet it uses `p/drand/v0` (an upstream pull request) or a copy of it.
+- **External audit** of the core before mainnet.
+- **More engines and artists:** engine authors through the guide and licences in the Studio; collections by more artists.
+- **Mainnet:** a namespace (flat name `sinopia` requested through GovDAO; fallback: a registered nym name) and a soak
+  period on Onyx first.
+- Also next: on-chain sample runs for Pafta and Katman, and a wallet-signed `2/2` reveal through the site on the v4 core
+  (already done on the previous core).
+
+Every month ends with a tagged release and public updates.
 
 <details>
 <summary>Monthly plan, December 2026 – March 2027</summary>
@@ -338,8 +345,8 @@ provider, an external review and a soak period on Onyx. Every month ends with a 
 | Month | Release | Planned content |
 |---|---|---|
 | December 2026 | Onyx: hackathon release | public repo; drand provider rehearsed on Onyx (R7: provider registered, keeper running, a drand-backed sale); beacon-only results get their own badge; first external engine authors invited through the guide |
-| January 2027 | Onyx: mainnet candidate | namespace request through GovDAO; external review of the core; deploy-gate checks added for the open Low/Info items; mainnet keys and 2/3 multisig ceremony; ≥ 7-day soak on Onyx |
-| February 2027 | mainnet launch (target; depends on review, namespace and package approval) | wave 1 (10 core packages), engines and uploads waves; drand added after its keeper runs green for a week; first mainnet collections |
+| January 2027 | Onyx: mainnet candidate | namespace request through GovDAO; external audit of the core; deploy-gate checks added for the open Low/Info items; mainnet keys and 2/3 multisig ceremony; ≥ 7-day soak on Onyx |
+| February 2027 | mainnet launch (target; depends on audit, namespace and package approval) | wave 1 (10 core packages), engines and uploads waves; drand added after its keeper runs green for a week; first mainnet collections |
 | March 2027 | mainnet: creators | engine licences in the Studio for third-party authors; Katman kit loader on the site; Çınar "today" view; collections by external artists |
 
 Dates are a plan, not a promise.

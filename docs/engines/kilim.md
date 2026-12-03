@@ -84,22 +84,22 @@ gas-wanted in `deploy-onyx.sh:39` — use ~650M gas-wanted for Kilim's Register.
 TokenURI p50 (6.3 KB) is roughly 550M; Coarse-loom collections are ~35 % cheaper.
 Headroom on the worst seed is only ~1.3x against the 1B target, but 3.9x against the 3B query cap.
 
-## Frontend wiring (not done; outside this task's files)
+## Frontend wiring
 `localArt.ts` BUNDLED / `studio.ts` LOCAL_ENGINES: add `render: (seed) => kilimSvg(seed)` for `params === ""`.
 Params-driven local rendering needs the `render(seed, params)` change in `localArt.ts` described in
-`engine-constraints.md` §4 (the twin already takes params).
+the engine constraints (the twin already takes params).
 
 ## Open issues
 - Gas pins in `z*_filetest.gno` are exact: re-pin with `-update-golden-tests` if the gno build changes.
 - Fringe `<use href>` (SVG2 plain href): fine in current browsers; very old renderers that only know `xlink:href`
   would drop the fringe (hypothesis, not tested in wallets).
 
-## sinopia4 (engine/v2 re-issue, 2026-11-10, WP-E)
+## sinopia4 (engine/v2 re-issue, 2026-11-10)
 - `p/art/kilim/v1` imports `engine/v2`; render code byte-for-byte unchanged (only the import, `License: "CC-BY-NC-4.0"` and
   `Kind: engine.KindSVG` in `Manifest()`), fingerprint unchanged (golden tests, adapter `TestFingerprintReserved`,
   core's reserved table, TS twin).
 - Adapter `r/engines/kilim`: seven engine/v2 methods (`TraitTypes` = manifest list, `CheckLaunch` nil, `Media{}`),
   `config.gno` (`author` = engine-author key, `AuthorFeeBps` 100), no plan-B reads; `Register(cur)` must be signed by the
-  engine-author key (reserved fingerprint, I-14).
-- Gas with `p/safe/v2` (test VM, runs `wpe-1`/`wpe-2`): z0 baseline 0.93M → 0.97M · z1 Register engine side 496.1M → **288.6M** · z2 worst raw render 376.0M → 376.1M · z3 worst TokenURI engine side 763.4M → **383.3M** · z4 Traits 1.67M → 1.70M.
+  engine-author key (reserved fingerprint).
+- Gas with `p/safe/v2` (test VM): z0 baseline 0.93M → 0.97M · z1 Register engine side 496.1M → **288.6M** · z2 worst raw render 376.0M → 376.1M · z3 worst TokenURI engine side 763.4M → **383.3M** · z4 Traits 1.67M → 1.70M.
 - **Register (adapter, test VM): 300.7M** (`z1_register_gas_filetest` − `z0_baseline`); the sinopia3 numbers above are history.

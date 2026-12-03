@@ -101,7 +101,7 @@ it). Core passes the token id on `TokenURI`/`TokenMetadata`; `RenderWith`/`Rende
 
 `MaxSVGBytes` = 28,672 (1.7× the measured max, within the 28 KB budget). Sample (fingerprint) render 13,214 B.
 
-## Gas (gno v1.7.0, `gno-eng-strata`, filetest `Gas:`; runs `eng-strata-3`/`-4`)
+## Gas (gno v1.7.0, filetest `Gas:`)
 | What | Gas |
 |---|---|
 | z0 baseline (package load + trivial call) | 1.14M |
@@ -121,8 +121,8 @@ at similar bytes (one path per bed reused through `<use>`, no per-fault-block re
 (`GOLDEN`): SampleInput (+ canonical defaults), SampleSeed(0..15) with TokenID i+1, the largest default seed, the
 largest params render, one seed per event (Aquifer, Karst Cave, Gold Vein, Impact Boundary; Oil Trap is SampleSeed(1)
 and (2)), Fossil Bed, Vein Swarm, a Lapis Mythic with unconformity and two faults, empty and non-hex seeds, TokenID
-edge cases (999999, 1000000 → 0, `c/7`, `""`, `0042`), and five params combinations. They passed in Gno (run
-`eng-strata-4`) and vitest; an independent Go transliteration of `strata.gno` matched the TS twin byte for byte on
+edge cases (999999, 1000000 → 0, `c/7`, `""`, `0042`), and five params combinations. They passed in Gno and
+vitest; an independent Go transliteration of `strata.gno` matched the TS twin byte for byte on
 3,000 renders (default and four params sets, hex and non-hex seeds, TokenIDs up to 1,000,002).
 
 ## Fingerprint
@@ -137,13 +137,13 @@ both the art package and the adapter; the adapter test pins it.
   (checked with librsvg via sharp). A viewer that ignores `color` would draw fossils black (hypothesis).
 - Filters (displacement, grain) are computed by the viewer; pixels may differ across browsers, bytes never do.
 - Gas pins are exact; re-pin with `-update-golden-tests` if the gno build changes.
-- Core's own suite was not run in `gno-eng-strata`: the repo's `r/engines/upload` tests import `market/v1` and sibling
+- Core's own suite was not run in the engine's test tree: the repo's `r/engines/upload` tests import `market/v1` and sibling
   packages that are stale in this tree. Core was synced from the repo (lint clean) so the adapter compiles; core is
   not changed by this work.
 
 ## Integration
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is outside this task's files; the integration step adds it.
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below.
 1. **Fingerprint reservation** (`realms/r/core/config.gno` `reservedFingerprints`): name `stratav2`, fingerprint
    `93c92a8bf12fcdb8ff28c1897c00c6a61806d489cbd48e81aa27ca76076f4f41`, author = `platformAuthor` (the adapter's
    `author`, `// stage:engineAuthor`). Reserve before the p/ package is public.

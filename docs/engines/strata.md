@@ -11,7 +11,7 @@
 
 Not touched (integrator's job): `localArt.ts` `BUNDLED`, `studio.ts` `LOCAL_ENGINES`, `deploy-onyx.sh` `PKGS`, chain json, README.
 `LOCAL_ENGINES` entry: `{ svg: (s, p) => strataSvg(s, p), traits: (s, p) => strataTraitList(s, p) }`.
-`BUNDLED` needs the `render(seed, params)` change from engine-constraints §4 to use params locally.
+`BUNDLED` needs the `render(seed, params)` change from the engine constraints to use params locally.
 
 ## Manifest
 Name `Strata`, version `1.0.0`, description "Cross-sections of an invented earth: folded red beds, faults, dikes and
@@ -21,7 +21,7 @@ Fingerprint (sha256 of the sample render, 9,559 B): `6b96256a0111a9508048e8226c0
 
 ## Fidelity to the prototype
 Same FNV-1a + splitmix64 streams (`seed|traits`, `seed|art`), tables, draw order and geometry as
-`koleksiyon-fikirleri/strata/strata.py`. Two deliberate output changes:
+the Python prototype `strata.py`. Two deliberate output changes:
 1. Curves are written as an absolute first point then relative 25 px steps (`l25-3 25 4 …`): identical geometry,
    ~20% fewer bytes (worst default 18,917 → 15,657 B), so less render and AssertSVG gas.
 2. Trait `Bedding` is the class only (`Bedded`, not `Bedded (14)`), plus a computed `Rarity` trait.
@@ -65,19 +65,19 @@ computed from the final (forced) traits, so forcing e.g. Lapis Vein skews a coll
 | Adapter TestRegisterClaimRender (Register + Verify + Claim + 2 RenderWith + 2 RenderSeed) | 2.68B total |
 
 Worst TokenURI ≈ 1.1B incl. core: under the 3B query cap (~2.7× margin), slightly over the 1B guideline of
-engine-constraints §2.3 (hypothesis target). Remaining knob if needed: sample step 25 → 40 px (cuts bed paths ~35%
+the engine constraints (hypothesis target). Remaining knob if needed: sample step 25 → 40 px (cuts bed paths ~35%
 but makes Contorted folds visibly jagged; not applied).
 
 ## Open points
-- Fingerprint/VerifyEngine cover `""` only; param renders rely on per-render verification (§4).
+- Fingerprint/VerifyEngine cover `""` only; param renders rely on per-render verification.
 - Genesis-style tier names; the frontend's `RARITY_TIERS` list matches.
 
-## sinopia4 (engine/v2 re-issue, 2026-11-10, WP-E)
+## sinopia4 (engine/v2 re-issue, 2026-11-10)
 - `p/art/strata/v1` imports `engine/v2`; render code byte-for-byte unchanged (only the import, `License: "CC-BY-NC-4.0"` and
   `Kind: engine.KindSVG` in `Manifest()`), fingerprint unchanged (golden tests, adapter `TestFingerprintReserved`,
   core's reserved table, TS twin).
 - Adapter `r/engines/strata`: seven engine/v2 methods (`TraitTypes` = manifest list, `CheckLaunch` nil, `Media{}`),
   `config.gno` (`author` = engine-author key, `AuthorFeeBps` 100), no plan-B reads; `Register(cur)` must be signed by the
-  engine-author key (reserved fingerprint, I-14).
-- Gas with `p/safe/v2` (test VM, runs `wpe-1`/`wpe-2`): no `// Gas:` locks (probes in `zz_gas_test.gno`, `-print-runtime-metrics`); TestGas6RegisterEngineWork 174.3M cycles in run `wpe-1`.
+  engine-author key (reserved fingerprint).
+- Gas with `p/safe/v2` (test VM): no `// Gas:` locks (probes in `zz_gas_test.gno`, `-print-runtime-metrics`); TestGas6RegisterEngineWork 174.3M cycles.
 - **Register (adapter, test VM): 180.5M** (`z1_register_gas_filetest` − `z0_baseline`); the sinopia3 numbers above are history.

@@ -122,7 +122,7 @@ Core passes the token id on `TokenURI`/`TokenMetadata`; `RenderWith`/`RenderWith
 
 `MaxSVGBytes` = 28,672 (~2× the measured max, within the 28 KB budget). Sample (fingerprint) render 9,947 B.
 
-## Gas (gno v1.7.0, `gno-eng-kilim`, filetest `Gas:`; runs `eng-kilim-1`/`-2`)
+## Gas (gno v1.7.0, filetest `Gas:`)
 | What | Gas |
 |---|---|
 | z0 baseline (package load + trivial call) | 1.14M |
@@ -142,7 +142,7 @@ cells: the field is painted with flat loops and stamps, not a per-cell distance 
 39 vectors in `realms/p/art/kilim/v2/kilim_test.gno` (`golden`) = `frontend/src/engines/kilimv2.test.ts` (`GOLDEN`):
 SampleInput (+ canonical defaults), SampleSeed(0..15) with TokenID i+1, the largest seed of each layout, On the Loom,
 Nazar Bead + On the Loom, a Mythic, empty and non-hex seeds, TokenID edge cases (16383, 16384 → 0, `c/7`, `""`,
-`0042`), and six params combinations. They passed in Gno (run `eng-kilim-1`) and vitest; an independent Go
+`0042`), and six params combinations. They passed in Gno and vitest; an independent Go
 transliteration of `kilim.gno` matched the TS twin byte for byte on 6,000 renders (four params sets × 1,500 seeds).
 
 ## Fingerprint
@@ -154,16 +154,16 @@ Protection / Nazarlık / Kurt İzi + Akrep / Lattice / Kurt Ağzı / Madder & In
 - The fringe uses SVG2 plain `href` on `<use>` (as v1); very old renderers may drop the fringe (hypothesis).
 - Text in `<title>`/`<desc>` is metadata only (not drawn), so OS fonts do not matter.
 - Gas pins are exact; re-pin with `-update-golden-tests` if the gno build changes.
-- Core's own suite was not run green in `gno-eng-kilim`: the tree's stale `r/engines/upload` (types/v1) breaks core's
+- Core's own suite was not run green in the engine's test tree: the tree's stale `r/engines/upload` (types/v1) breaks core's
   test preprocessing. Core was synced only so the adapter compiles; core is not changed by this work.
 
 ## Integration
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is outside this task's files; the integration step adds it.
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below.
 1. **Fingerprint reservation** (`realms/r/core/config.gno` `reservedFingerprints`): name `kilimv2`, fingerprint
    `13ef738418a6f8e586c48431f2e58d0963f7f6efabc98bc74f5400806e4449d6`, author = `platformAuthor` (the adapter's
    `author`, `// stage:engineAuthor`). Until then a squatter could only register it with their own author key after
-   the p/ package is public (I-14 commit rule) — reserve before publishing.
+   the p/ package is public (commit–reveal reservation rule) — reserve before publishing.
 2. **staticDeniedRealms**: add `engines/kilimv2` (payee deny set, like the other adapters).
 3. **Policy**: `closed` (signature engine) in `deploy/realms/<chain>.json` `engines.kilimv2.policy`.
 4. **Deploy wave**: addpkg `p/…/sinopia/art/kilim/v2`, then `r/…/engines/kilimv2`, then `Register` signed by the

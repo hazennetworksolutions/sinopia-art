@@ -100,7 +100,7 @@ ignore weights.)
 
 ### 5. Validation: at Create, plus a read right after Seal
 assets/v1 has no engine hook at Seal (and is not ours to change), so the full kit check runs where an engine can refuse:
-`ValidateParams` in the owner's `CreateCollection` tx (I-16). `CheckKit(params)` exposes the same check as a query, for
+`ValidateParams` in the owner's `CreateCollection` tx. `CheckKit(params)` exposes the same check as a query, for
 the wizard right after `Seal` (gas ≈ 159M on the largest kit, under the 3B query cap).
 
 `checkKit` — always (O(layers)): store exists and is sealed; 1..8 layers; tiers = trait types; every layer has weight;
@@ -110,7 +110,7 @@ layer; ≤ 64 per layer; file = the kit's `Root` + inner + `</svg>` (root parsed
 `WorstBytes` (largest inner per layer + overhead under the chosen palette) ≤ 28,672.
 
 Queries (`RenderWith`, `TraitsWith`, qeval has no signer) run only the O(layers) part, so Studio can preview any kit
-cheaply; an unchecked kit still composes safely (§2) and an oversize render shows core's placeholder.
+cheaply; an unchecked kit still composes safely (design decision 2) and an oversize render shows core's placeholder.
 `CheckLaunch` refuses the demo kit (`store 0`) and an unsealed store. `TestKitChecks` covers each refusal through
 both `CheckKit` and the owner's Create.
 
@@ -125,7 +125,7 @@ both `CheckKit` and the owner's Create.
 | Canvas | 1..4096 per side | |
 | Composed token | ≤ 28,672 B | checked at Create from part sizes (`WorstBytes`) |
 
-## Size and gas (gno v1.7.0 test VM, tree `gno-eng-katman`, run `eng-katman-3`)
+## Size and gas (gno v1.7.0 test VM)
 
 | What | Value | Where |
 |---|---|---|
@@ -148,7 +148,7 @@ load (hypothesis, as the other engines).
 ## Golden vectors and fingerprint
 - **Fingerprint** `f8418846a3c0632a7e89b9728127effb4567ee3523067f265ee50d7c191345ef` (sha256 of
   `Render(SampleInput())`, demo kit, Terracotta, 1,634 B; traits Sun Disc / Amphora / Dots / Wink / Single / Steam).
-  Printed by `TestFingerprint` in both Gno packages; not yet in core's reserved table (`core.ReservedAuthor` = "").
+  Printed by `TestFingerprint` in both Gno packages; reserved in core's source (see Integration).
 - Demo kit: 34 rows (SampleInput, canonical defaults, SampleSeed 0..23, empty seed, non-hex seed, one per palette) in
   `realms/p/art/katman/v1/katman_test.gno` (`golden`) and `frontend/src/engines/katman.test.ts` (`GOLDEN`).
 - Store kit: 16 rows over the shared 64 × 64 three-layer test kit (`testKit` / `TEST_KIT_LAYERS`, ids, gradients,
@@ -158,7 +158,7 @@ load (hypothesis, as the other engines).
 - `demo.gno` and the generated block in `katman.ts` hold the same literals; any drift breaks the sha256 vectors.
 
 ## Tests
-- Gno (`eng-katman-3`, all green): art package 11 tests + 5 gas filetests; adapter 7 tests (`engine.Conformance`,
+- Gno (all green): art package 11 tests + 5 gas filetests; adapter 7 tests (`engine.Conformance`,
   fingerprint, demo kit, Register by the author only + claim + open policy + RenderWith, store-kit goldens + signer
   rules, `TestKitChecks` (12 refusals), `TestCollectionFlow`: thief refused, paramsTaken, demo kit not launchable,
   Create → Launch → mint 12 → reveal → every `TokenURI`/`TokenTraits` = `RenderWith`/`EngineTraits` of its seed and
@@ -193,7 +193,7 @@ Not built here; the pure helpers are in `frontend/src/engines/katmanKit.ts`.
 > runs the owner rule ("katman: the creator does not own store <id>") and the full kit check; `ValidateParams` is the
 > same cheap check in every context (previews stay open). A realm creator (K-2) that owns a store now works too. Art
 > package, fingerprint and goldens unchanged.
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
+> **Applied 2026-11-11** by the integration step.
 What the integration step must add (this agent wrote only its own dirs):
 
 1. **Core reserved fingerprint** (`realms/r/core/config.gno` reserved table): `katman` →
@@ -231,5 +231,5 @@ What the integration step must add (this agent wrote only its own dirs):
      upload engine does) and tells queries (no signer) from transactions; a future engine API could pass the creator
      explicitly.
    - No engine hook at `assets.Seal`: kit checks run at Create, plus the `CheckKit` read for the wizard.
-   - No per-collection uniqueness hook: duplicates allowed (§4).
+   - No per-collection uniqueness hook: duplicates allowed (design decision 4).
    - The adapter needs no payee-deny entry beyond core's built-in engine-adapter rule (it holds no coins).

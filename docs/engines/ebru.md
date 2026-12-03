@@ -20,19 +20,19 @@ Module paths: `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia/art/e
 ## Fingerprint
 Sample render (`SampleInput()`, params `""`): **10,570 B, sha256 `bb69fb3b0400d4e15156f9feeb400ffa882c1143872e4278c7f4fc254699c6d8`**
 (Battal / Spring / Celadon / Small / Still / Clean / Full Sheet / Common). Printed and asserted by the art test
-(`TestFingerprint`), the adapter test and the TS twin test. Not yet in core's reserved table (see Integration).
+(`TestFingerprint`), the adapter test and the TS twin test. Reserved in core's source (see Integration).
 
 ## Measure first: what the prototype cost, and the redesign
-All numbers are the raw `Render` of the worst seeds on the test VM (gno v1.7.0, `gno-eng-ebru`).
+All numbers are the raw `Render` of the worst seeds on the test VM (gno v1.7.0).
 
 | Version | Battal | Taraklı | Hatip | Bülbül Yuvası | Çiçekli / Şal | Verdict |
 |---|---|---|---|---|---|---|
-| Prototype, ported 1:1 (two `isqrt` per point per drop, 2 refinement passes per drop, one pass per tine, 3,600 points) — run `eng-ebru-1` | 3.31B | 4.02B | — | 4.90B | — | 3.3–4.9× over |
+| Prototype, ported 1:1 (two `isqrt` per point per drop, 2 refinement passes per drop, one pass per tine, 3,600 points) | 3.31B | 4.02B | — | 4.90B | — | 3.3–4.9× over |
 | v1: factor table, one comb pass per comb, margin pruning | 1.40B | 1.37B | 2.88B | 1.49B | — | over |
 | v2: drop influence cut at 4r + bbox culling, refinement only near the drop | 0.50B | 0.72B | 0.92B | 0.86B | 0.96B | too close |
 | v3 (shipped): 3r influence, fewer circle points, 2,800-point budget, inlined hot paths, even disc refinement, stroke culling, trimmed Small stones | 0.42B | 0.52B | 0.51B | 0.55B | 0.58B / **0.583B** | **in budget** |
 
-Micro-benchmarks behind the redesign (`eng-ebru-4`, `eng-ebru-6`, per point on the test VM): an empty `for` loop
+Micro-benchmarks behind the redesign (per point on the test VM): an empty `for` loop
 iteration ≈ 3.6k gas, read + write back ≈ 5.4k, the drop core ≈ 8–11k; a function call (`zone`, `num`) ≈ 6–7k;
 `append([]byte, string...)` ≈ 23k per call (never used); string `+=` of short pieces ≈ 2.8k. `CheckSVG` (safe/v2)
 costs only ~0.5k gas/B. So the cost is points × passes, not output bytes.
@@ -113,7 +113,7 @@ never move (Flow becomes `Still` for Battal/Hatip/Çiçekli; Rarity is recompute
 
 Manifest `MaxSVGBytes` = 28,672 (the brief's cap; 1.7× the measured max; the point budget bounds the output).
 
-## Gas (test VM, gno v1.7.0, tree `gno-eng-ebru`, run `eng-ebru-15`, rc 0)
+## Gas (test VM, gno v1.7.0)
 | What | Filetest | Gas | minus baseline |
 |---|---|---|---|
 | Art baseline | `p/art/ebru/v1/z0_baseline` | 1,269,157 | — |
@@ -126,7 +126,7 @@ Manifest `MaxSVGBytes` = 28,672 (the brief's cap; 1.7× the measured max; the po
 | **Worst RenderWith through the adapter** (= TokenURI's render path: Render + CheckSVG + base64) | `z2_worst_renderwith_gas` − z1 | 876,027,220 | **648.0M** (budget 1.0B) |
 
 Worst-seed search: 4,000 sample seeds × 7 pinned patterns scored by drop work and size in the twin, the top 11
-candidates measured on the VM (`eng-ebru-10`): Şal 3959 582M, Çiçekli 1529 581M, Şal 2720 575M, Çiçekli 3329
+candidates measured on the VM: Şal 3959 582M, Çiçekli 1529 581M, Şal 2720 575M, Çiçekli 3329
 568M, Bülbül Yuvası 3959 549M, Şal 3871 537M, Taraklı 3871 518M, Hatip 1529 512M, Hatip 3329 504M, Battal 3959
 415M (Battal measured before the Small-stones trim, which only lowers it). The true maximum over all seeds is not
 proven; hypothesis: ≤ ~0.62B raw (the spread between candidates is small because the point budget caps the work).
@@ -142,10 +142,9 @@ empty seed, non-hex seed `çü|ebru`). Same table in `realms/p/art/ebru/v1/ebru_
 TS twin on 1,502 inputs (size, sha256, traits; ⅓ with params).
 
 ## Tests run
-- Gno (`TREE=gno-eng-ebru`): run `eng-ebru-11` synced `types/v2`, `safe/v2`, `engine/v2`, `r/core`
+- Gno: a first run synced `types/v2`, `safe/v2`, `engine/v2`, `r/core`
   and both ebru packages (base packages ok; `r/core` does not lint in that tree because its stale
-  `r/engines/upload` is still on types/v1 — not an ebru file, core's own suite was not this task). Final run
-  `eng-ebru-15`: `gno lint` clean, `p/art/ebru/v1` ok (10 tests + 5 gas filetests), `r/engines/ebru` ok (4 tests +
+  `r/engines/upload` is still on types/v1 — not an ebru file; core's own suite runs separately). Final run: `gno lint` clean, `p/art/ebru/v1` ok (10 tests + 5 gas filetests), `r/engines/ebru` ok (4 tests +
   3 gas filetests), **rc 0**.
 - Frontend: `npx vitest run src/engines/ebru.test.ts` 38/38 passed (33 golden rows + fingerprint, render(), Studio
   canonical forms for all 64 pattern × palette pins, rejects, 1,050 renders through `svgProblem(svg, 28672)`);
@@ -159,8 +158,8 @@ TS twin on 1,502 inputs (size, sha256, traits; ⅓ with params).
 - The worst seed is a searched maximum, not a proof (above).
 
 ## Integration
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is for the integration step (shared files this task must not edit):
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below:
 1. **Fingerprint reservation:** add `{name: "ebru", fingerprint: "bb69fb3b0400d4e15156f9feeb400ffa882c1143872e4278c7f4fc254699c6d8", author: platformAuthor}`
    to `realms/r/core/config.gno` `reservedFingerprints` (or, if not reserved in source, `ReserveFingerprint` before
    publishing the p/ package). **Then update the adapter test** `realms/r/engines/ebru/ebru_test.gno`:

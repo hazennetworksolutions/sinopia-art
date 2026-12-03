@@ -1,6 +1,6 @@
 # Pafta engine — integrator notes
 
-*2026-11-11. New engine (engine/v2, sinopia4). Port of the "Pafta · koleksiyon tek harita" prototype in the engine
+*2026-11-11. New engine (engine/v2, sinopia4). Port of the "Pafta · one collection, one map" prototype in the engine
 gallery (internal art-direction gallery) to a frozen Gno art package, a stateless adapter and a
 byte-identical TypeScript twin. Nothing deployed, no transaction, no key, no commit.*
 
@@ -19,7 +19,7 @@ Module paths: `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia/art/p
 ## Fingerprint
 Sample render (`SampleInput()`, params `""`, a standalone sheet H9 of the sample seed's own map): **9,522 B, sha256
 `ecba9be924f2f04fa5d4e05f9b87d32fb5547208b05d8ca36c0fa2ece9a0c4d7`**. Printed/asserted by the art test
-(`TestFingerprint`), the adapter test and the TS twin test. Not yet in core's reserved table (see Integration).
+(`TestFingerprint`), the adapter test and the TS twin test. Reserved in core's source (see Integration).
 
 ## Fairness design (the key requirement)
 
@@ -109,7 +109,7 @@ other traits do not move; tested). Params are collection-wide, so all 256 sheets
 
 Manifest `MaxSVGBytes` = 28,672 (brief cap; 1.57× the measured max).
 
-## Gas (test VM, gno v1.7.0, tree `gno-eng-pafta`, run `eng-pafta-12`, rc 0)
+## Gas (test VM, gno v1.7.0)
 | What | Filetest | Gas | minus baseline |
 |---|---|---|---|
 | Art baseline | `p/art/pafta/v1/z0_baseline` | 1,398,752 | — |
@@ -138,8 +138,8 @@ seed `çü|pafta`, 6 params rows, the largest placed sheet, placed sheets that c
 Go build of `pafta.gno` matched the TS twin on 600 mixed standalone/placed inputs (traits, length, sha256).
 
 ## Tests run
-- Gno (`TREE=gno-eng-pafta`, base packages `types/v2`, `engine/v2`, `safe/v2`, `media/v2`, `r/core`
-  synced from this repo first): run `eng-pafta-12`: `gno lint` clean, `p/art/pafta/v1` ok (14 tests + 5 filetests),
+- Gno (base packages `types/v2`, `engine/v2`, `safe/v2`, `media/v2`, `r/core`
+  synced from this repo first): `gno lint` clean, `p/art/pafta/v1` ok (14 tests + 5 filetests),
   `r/engines/pafta` ok (7 tests + 5 filetests), **rc 0**.
 - Frontend: `npx vitest run src/engines/pafta.test.ts` 44/44 passed; `npm run lint` clean (whole repo at the time of
   the run); `npm run typecheck` clean.
@@ -156,8 +156,8 @@ Go build of `pafta.gno` matched the TS twin on 600 mixed standalone/placed input
 > pafta: a Pafta map stays hidden until the reveal…"), so every Pafta collection is a 256-sheet commit-reveal one — and
 > `placed()` takes the salt from `engine.Input.Salt` instead of reading `core.Info` back (`Sheet`/`Sheets` still read
 > `core.Info`: they have no engine input). Art package, fingerprint and goldens unchanged.
-> **Applied 2026-11-11** by the integration step; status per item, deferred items and run ids: [integration-2026-11.md](integration-2026-11.md).
-Everything below is for the integration step (shared files this task must not edit):
+> **Applied 2026-11-11** by the integration step.
+The integration step added the items below:
 1. **Fingerprint reservation:** `realms/r/core/config.gno` `reservedFingerprints` += `{name: "pafta", fingerprint:
    "ecba9be924f2f04fa5d4e05f9b87d32fb5547208b05d8ca36c0fa2ece9a0c4d7", author: platformAuthor}`; then in
    `realms/r/engines/pafta/pafta_test.gno` the squatter error becomes `"is reserved for"` and `TestFingerprint`
