@@ -14,6 +14,7 @@ commits in this repository.
 - CI for the realms (`.github/workflows/gno.yml`): `gno lint` + `gno test` on every package directory under `realms/`
   against gno v1.8.0, split into six parallel package groups. Runs on pushes to `main` and pull requests that touch
   `realms/`, `scripts/gno-test.sh` or the workflow, and on demand. README shows its status badge.
+- CHANGELOG: a table of on-chain references (height and tx hash) for the v4 milestones.
 
 ### Changed
 
@@ -70,6 +71,22 @@ commits in this repository.
 | 28 to 29 Nov | Live site switched to v4 (R9); engines reviewed on chain by the multisig after the timelock; site 0.8.13 to 0.9.5 |
 | 1 Dec | Own domain, search metadata, security.txt; site 0.9.6 to 0.9.10 |
 | 2 Dec | Shorter copy; every Sinopia engine becomes a signature engine; site 0.9.11 and 0.9.12 |
+
+### On-chain references
+
+Every milestone below is a transaction on the Onyx testnet (`onyx-1`). Anyone can check it: fetch the block from a public
+RPC (`https://rpc.onyx.testnets.gno.land/block?height=<height>`); the transaction hash is the base64 sha256 of the tx
+bytes in that block.
+
+| Date (UTC) | Milestone | Height | Tx hash |
+|---|---|---|---|
+| 27 Nov | v4 core package added (rehearsal R1) | 1449962 | `keRsv7iNpQxixTv3AakTnAx1byNw/zzjQZ0VSptIzyA=` |
+| 27 Nov | Genesis engine claimed by its author (R2) | 1449992 | `pmcQ5hE7zuIpKcbHhdyRrLIuHpuVG31D2ZwNUXRlyus=` |
+| 27 Nov | Admin accepted by the 2-of-3 multisig, minter added in the same tx (R2) | 1450180 | `3f2+Zl9+zETTWGdPQF+1C8WkioabGUKg+T0NdRiN2Mw=` |
+| 27 Nov | Multisig pause of creation and a timelocked proposal (R6) | 1451247 | `NiiNWiIhpU5ToHWa1qbsAXg7KYvIQDC+6aGOGEXF33Q=` |
+| 29 Nov | After the timelock: thirteen engines reviewed, the copy engine deprecated (one multisig tx) | 1508131 | `7P+T+l++x5OPoycR/danuDTF2ZQ9bRVz3HRzwG0cASc=` |
+| 2 Dec | Genesis set to closed by its author | 1578775 | `PZDGzJ+5ggo6a5jqVPuEHPZrm+YyJ9NJYAkv/o4ft70=` |
+| 2 Dec | Katman set to closed by its author | 1578776 | `vp1yRvFV9pbWXHbrJZthMpyPyL/EwCVn7AXP8wmagvA=` |
 
 ### Signature engines: all platform engines closed (2 December 2026)
 
