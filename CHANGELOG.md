@@ -12,6 +12,7 @@ commits in this repository.
 ### Changed
 
 - README: a shorter Security section with the number of review passes and what they found.
+- README: shorter prose throughout; every number, table, link and command kept; "What's new" in date order.
 
 ## Site 0.9.14 (3 December 2026)
 
