@@ -9,7 +9,9 @@ commits in this repository.
 
 ## Unreleased
 
-Nothing yet.
+### Changed
+
+- README: a shorter Security section with the number of review passes and what they found.
 
 ## Site 0.9.14 (3 December 2026)
 

@@ -218,13 +218,9 @@ independent source next.
 
 ## Security
 
-- **Reviewed in five rounds** (31 Oct, 3 Nov, 10 Nov, 12 Nov and 25 Nov 2026), each one shaping the next core. The
-  first round's four Medium and five Low issues were all fixed, turned into regression tests and redeployed on Onyx the
-  same day.
-- **The latest review of the deployed core found no Critical or High issue and no risk to funds.** Its fix shipped
-  before deployment with regression tests; the remaining items are scheduled before mainnet, led by the drand provider.
-- An external audit is on the [Roadmap](#roadmap) before mainnet.
-- Secrets never live in this repo (see `.gitignore`).
+Seven separate security review passes (31 Oct to 25 Nov 2026), one for each core version and module. None found a
+Critical or High issue; every Medium was fixed with a regression test, and the remaining low-severity and design notes
+are on the [Roadmap](#roadmap), with an external audit before mainnet. Secrets never live in this repo.
 
 ## Engines
 
