@@ -9,7 +9,10 @@ commits in this repository.
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+
+- The site queries the public Onyx indexer first. Our own indexer sends no CORS header to browsers, so every page
+  logged a blocked request before falling back; it stays as the second endpoint.
 
 ## Site 0.9.13 (3 December 2026)
 

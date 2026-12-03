@@ -78,7 +78,8 @@ describe("core generation per profile (chain/coreApi.ts seam)", () => {
     // endpoints identical to the live profile: one site, one chain, another core
     const p3 = parseProfile(live);
     expect(p4.rpc).toEqual(p3.rpc);
-    expect(p4.indexer).toEqual(p3.indexer);
+    // Same endpoints; sinopia4 prefers the public indexer first (ours sends no CORS header to browsers).
+    expect([...p4.indexer].sort()).toEqual([...p3.indexer].sort());
   });
 
   it("refuses a core version this site does not speak", () => {
