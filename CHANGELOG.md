@@ -18,6 +18,11 @@ commits in this repository.
 
 ### Changed
 
+- README and docs lead with what Sinopia does: "Not checked yet" became a Roadmap (drand provider, external audit, more
+  engines and artists, mainnet); the fairness section explains the commit–reveal timing rules and keeps one plain
+  sentence on who runs the beacon; the engine docs lost their internal labels.
+- The site calls the platform's own collections "Sinopia drop", and the badge explainers say in one sentence that the
+  beacon is run by Sinopia.
 - Collections 13 and 14 (wallet tests of the create flow) join the hidden test list, so Explore, the live drop and
   "Recently revealed" show only real sales; their pages stay reachable by link.
 - Home page copy matches the engine policy: collect art from our signature engines, or launch from your own

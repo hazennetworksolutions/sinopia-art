@@ -81,7 +81,7 @@ export const ChainProfileSchema = z.object({
   // Collection ids whose creator key and beacon key are both held by the
   // platform operator (showcase and test drops). Their "2/2" badge assumes no
   // collusion between two keys of the same party, so the site labels them
-  // "operator drop" (realm review F2).
+  // "Sinopia drop" (config key name kept as operatorDrops).
   operatorDrops: z.array(z.string().regex(/^\d+$/)).default([]),
   // The platform engines the home hero draws from, by adapter name
   // (`<namespace>/engines/<name>`), one per tile in order and repeated to fill

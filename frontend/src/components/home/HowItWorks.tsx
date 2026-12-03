@@ -38,9 +38,8 @@ export function HowItWorks() {
         ))}
       </ol>
       <p className="mt-4 max-w-3xl text-sm text-muted">
-        Trust note: the platform beacon is run by the Sinopia operator. “2/2” means neither the creator nor the beacon alone could steer the
-        seeds; “beacon-only” means the creator stayed silent, so fairness rests on trusting the operator. The operator&apos;s own drops are
-        labelled “operator drop”.
+        The platform beacon is run by Sinopia: “2/2” means neither the creator nor the beacon alone could steer the seeds, and on
+        collections labelled “Sinopia drop” both commitments come from Sinopia.
       </p>
     </section>
   );

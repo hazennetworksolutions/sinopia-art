@@ -42,7 +42,7 @@ export function ProvenancePanel({
         <FairnessBadge badge={p.badge} />
         <p className="text-sm text-ink-2">{BADGE_EXPLAINER[p.badge]}</p>
       </div>
-      {isOperatorDrop(collection.id) && <p className="text-sm text-ink-2">Operator drop: {OPERATOR_DROP_EXPLAINER}</p>}
+      {isOperatorDrop(collection.id) && <p className="text-sm text-ink-2">Sinopia drop: {OPERATOR_DROP_EXPLAINER}</p>}
       {p.mode === "open" ? (
         <dl className="divide-y divide-line">
           <Row label="Mode" value="open — no commitments, no secrets, no creator reserve" />

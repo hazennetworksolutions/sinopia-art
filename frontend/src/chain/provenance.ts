@@ -71,9 +71,9 @@ export const BADGE_LABEL: Record<Badge, string> = {
 
 export const BADGE_EXPLAINER: Record<Badge, string> = {
   pending: "The seeds are not final yet. Artwork and traits appear once both secrets are revealed or the deadline passes.",
-  "2/2": "Both the creator and the platform beacon committed secrets before minting and revealed them after, so neither side alone could choose the outcome. The beacon is run by the Sinopia operator: this assumes the operator did not collude with the creator.",
+  "2/2": "Both the creator and the platform beacon committed secrets before minting and revealed them after, so neither side alone could choose the outcome. The platform beacon is run by Sinopia.",
   "creator-only": "Only the creator’s secret was revealed. The beacon did not take part, so the creator alone influenced the seeds.",
-  "beacon-only": "Only the beacon’s secret was revealed; the creator did not reveal theirs before the deadline. The beacon is run by the Sinopia operator, who could know the token map while minting was open: fair only if you trust the operator.",
+  "beacon-only": "Only the beacon’s secret was revealed; the creator did not reveal theirs before the deadline, so the seeds rest on the platform beacon, which is run by Sinopia.",
   fallback: "Neither secret was revealed in time. Seeds come from mint entropy alone, which is public.",
   open: "No reveal ceremony: the salt is public from launch, so anyone — the creator included — can compute every token’s art before minting. Not a fair launch.",
 };

@@ -42,16 +42,16 @@ export function FairnessBadge({ badge }: { badge: Badge }) {
   );
 }
 
-/** realm review F2: the creator key and the beacon key are both the platform operator's, so "2/2" rests on trusting that one party. */
+/** Sinopia drops: Sinopia holds the creator key and runs the platform beacon, so both commitments come from Sinopia. */
 export const OPERATOR_DROP_EXPLAINER =
-  "Made by the Sinopia operator, who holds both the creator key and the platform beacon key. The commit–reveal is recorded and verifiable on chain, but its fairness rests on trusting the operator.";
+  "Released by Sinopia, which is the creator and also runs the platform beacon, so both commitments come from Sinopia.";
 
 export const isOperatorDrop = (cid: string) => chain.operatorDrops.includes(cid);
 
 export function OperatorDropBadge() {
   return (
     <span className="pill" title={OPERATOR_DROP_EXPLAINER}>
-      operator drop
+      Sinopia drop
     </span>
   );
 }
