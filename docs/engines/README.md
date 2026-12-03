@@ -7,7 +7,7 @@ vitest); anything else is marked hypothesis. Constraints every engine must meet:
 
 | Engine | Notes | Art package (`p/`) | Adapter (`r/`, engine id) | Params | Sample fingerprint (sha256) | MaxSVGBytes | Register gas wanted (sinopia3) | Register, test VM (sinopia4, safe/v2) | Author fee |
 |---|---|---|---|---|---|---|---|---|---|
-| Genesis | (design §5, `onyx-mvp-results.md`) | `p/art/genesis/v1` | `r/engines/genesis` (live on sinopia3) | none (`""` only) | `a9eb40c4aef4fa3d80adcccc28db007ce93f0728a5b07c3805a42777fef4e8c9` | 32,768 | 400M (measured 155M) | 59.4M | 0 % |
+| Genesis | — | `p/art/genesis/v1` | `r/engines/genesis` | none (`""` only) | `a9eb40c4aef4fa3d80adcccc28db007ce93f0728a5b07c3805a42777fef4e8c9` | 32,768 | 400M (measured 155M) | 59.4M | 0 % |
 | Kilim | [kilim.md](kilim.md) | `p/art/kilim/v1` | `r/engines/kilim` | dyes, field, loom, abrash | `a50693874cf408b5c24c306785bab1732af0d818952c9f8f892e19cc75bdebff` | 16,384 | 650M | 300.7M | 1 % |
 | Strata | [strata.md](strata.md) | `p/art/strata/v1` | `r/engines/strata` | era, section, bedding, folding | `6b96256a0111a9508048e8226c0ba87435be040aedbfe407485b3391d46b84af` | 24,576 | 700M | 180.5M | 1 % |
 | Rubrica | [rubrica.md](rubrica.md) | `p/art/rubrica/v1` | `r/engines/rubrica` | script, layout, vellum, damage | `5565972025909a38ddc9e3e19dbcd1bbc7c1be3f8fe537ea98921b4f90650d04` | 28,672 | 850M | 135.4M | 1 % |
@@ -60,9 +60,10 @@ Engine-specific rules:
   sizes (`Cards` 20, `TraitCounts` 50, `StudioTraits` 50): each token's traits are read from the store (~17.3M worst).
   The site has no kit loader yet, so store-kit token art and Studio previews of store kits come from the chain.
 
-Full paths: `p/` = `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia/art/<name>/v1` (shared by every r/ set);
-engine id = `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/<SUB>/engines/<name>` (`SUB` = `sinopia3` today;
-sources say `…/sinopia/…` and `deploy-onyx.sh` (sinopia3) / `deploy-chain.sh` (sinopia4+) rewrite them). The five engines are **live on sinopia3** since 2026-11-04 (Register gas and Study/showcase collections: `../onyx-mvp-results.md` "Showcase engines").
+Full paths on the live set (sinopia4, since 2026-11-28): `p/` = `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/art/<name>/v1`,
+engine id = `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/<name>`; sources say `…/sinopia/…` and the
+deploy tool rewrites them. History: on sinopia3 (2026-11-04 to 2026-11-28) the p/ packages were under `…/sinopia/art/<name>/v1`
+and the engine ids under `…/sinopia3/engines/<name>`; those records stay readable on chain.
 
 ### sinopia4 (engine/v2, 2026-11-10)
 - Art packages keep their path `art/<name>/v1` and import `engine/v2`; the render code is byte-for-byte unchanged (diff =

@@ -23,6 +23,9 @@ commits in this repository.
 
 ### Fixed
 
+- Realm docs: `realms/README.md` opens with the live v4 core (`sinopia4`) and marks the sinopia3 sections as history;
+  internal labels and links to files outside this repository were replaced with plain descriptions; the Giornate notes
+  lost their internal to-do section.
 - README: test counts updated to the measured 1,193 frontend tests in 68 files.
 - The site queries the public Onyx indexer first. Our own indexer sends no CORS header to browsers, so every page
   logged a blocked request before falling back; it stays as the second endpoint.

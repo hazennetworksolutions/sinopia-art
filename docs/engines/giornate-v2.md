@@ -14,7 +14,7 @@ Nothing deployed, no transaction, no key, no commit.*
 | TS twin | `frontend/src/engines/giornatev2.ts` + `giornatev2.test.ts` |
 | Golden vectors | `golden` in `giornate_test.gno` = `GOLDEN` in `giornatev2.test.ts` (35 rows) |
 
-The v1 packages (`art/giornate/v1`, `engines/giornate`) are untouched (they back live sinopia3 collections; fingerprint
+The v1 packages (`art/giornate/v1`, `engines/giornate`) are untouched (they back sinopia3 collections; fingerprint
 `44ec27ea…0e2e` stays reserved for v1).
 
 ## What the engine does

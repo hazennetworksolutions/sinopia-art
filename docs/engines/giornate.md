@@ -1,6 +1,6 @@
 # Giornate engine: integrator notes
 
-*2026-11-04. Port of the prototype an internal Python prototype to Gno v1.7.0, plus a
+*2026-11-04. Port of a Python prototype to Gno v1.7.0, plus a
 byte-identical TypeScript twin. Premium showcase collection: supply 64, Dutch auction 250 → 80 GNOT (testnet).*
 
 > A fresco is painted on wet plaster one day-patch, a giornata, at a time, from the top of the wall down. Giornate stops
@@ -139,21 +139,14 @@ are the prototype's. These things changed:
   and asserted in `giornate.test.ts`.
 - A local Go transcription matched the TS twin on 2,400 + 1,800 renders across 6 params sets.
 
-## Integration TODO (not done here: those files belong to others)
+## Integration notes
 
-1. `frontend/src/engines/localArt.ts` `BUNDLED`: add the id
-   `gno.land/r/g1jz6j9…ul06/sinopia/engines/giornate` → `{ render: (seed) => giornateSvg(seed) }`.
-2. `frontend/src/engines/studio.ts` `LOCAL_ENGINES`: add the same id →
-   `{ svg: (s) => giornateSvg(s), traits: (s) => giornateTraits(s) }`.
-3. A params collection needs the planned `render(seed, params)` / `engineTrust` change (constraints §4). The twin
-   already takes params.
-4. the private sinopia3 deploy tool:
-   - add both packages to `PKGS`;
-   - Register needs **gas-wanted ≥ 450M** (see the gas table): today's 400M default is too tight or only
-     just enough;
-   - publish the `p/`, the adapter and `Register` in one tx (code review L3 squatting).
-5. Deploy-time path rewrite: the adapter imports `…/sinopia/core` like Genesis, so `deploy-onyx.sh`'s `$SUB` rewrite
-   applies unchanged.
+- The site bundles the TS twin for previews and Studio: `frontend/src/engines/bundled.ts` maps the adapter id to
+  `giornateSvg(seed, params)` / `giornateTraits(seed, params)`.
+- The adapter imports `…/sinopia/core` like Genesis, so the per-set path rewrite at staging applies unchanged.
+- sinopia3 (history): Register needed **gas-wanted ≥ 450M** (see the gas table; a 400M default was too tight or only
+  just enough), and the `p/` package, the adapter and `Register` were published back to back to keep the
+  fingerprint-squatting window short.
 
 ## Open issues / hypothesis
 
@@ -164,12 +157,12 @@ are the prototype's. These things changed:
   `AssertSVG` would turn a hypothetical overflow into core's placeholder rather than a bad token.
 - Browser rendering of `feTurbulence` grain differs slightly between engines (viewer-side only, does not affect bytes).
 
-## sinopia4 (engine/v2 re-issue, 2026-11-10, WP-E)
+## sinopia4 (engine/v2 re-issue, 2026-11-10)
 - `p/art/giornate/v1` imports `engine/v2`; render code byte-for-byte unchanged (only the import, `License: "CC-BY-NC-4.0"` and
   `Kind: engine.KindSVG` in `Manifest()`), fingerprint unchanged (golden tests, adapter `TestFingerprintReserved`,
   core's reserved table, TS twin).
 - Adapter `r/engines/giornate`: seven engine/v2 methods (`TraitTypes` = manifest list, `CheckLaunch` nil, `Media{}`),
   `config.gno` (`author` = engine-author key, `AuthorFeeBps` 100), no plan-B reads; `Register(cur)` must be signed by the
-  engine-author key (reserved fingerprint, I-14).
-- Gas with `p/safe/v2` (test VM, runs `wpe-1`/`wpe-2`): z1 sample render+check+traits 309.4M → **64.0M** · z2 worst default 579.9M → **126.6M** · z3 worst params 575.2M → **128.5M** · z4 100× Traits 66.7M → 66.8M · z5 seed loop 14.6M → 14.6M.
+  engine-author key (reserved fingerprint).
+- Gas with `p/safe/v2` (test VM): z1 sample render+check+traits 309.4M → **64.0M** · z2 worst default 579.9M → **126.6M** · z3 worst params 575.2M → **128.5M** · z4 100× Traits 66.7M → 66.8M · z5 seed loop 14.6M → 14.6M.
 - **Register (adapter, test VM): 77.7M** (`z1_register_gas_filetest` − `z0_baseline`); the sinopia3 numbers above are history.
