@@ -219,8 +219,9 @@ independent source next.
 ## Security
 
 Seven separate security review passes (31 Oct to 25 Nov 2026), one for each core version and module. None found a
-Critical or High issue; every Medium was fixed with a regression test, and the remaining low-severity and design notes
-are on the [Roadmap](#roadmap), with an external audit before mainnet. Secrets never live in this repo.
+Critical or High issue. Every code finding of Medium severity was fixed with a regression test; the one design item,
+who runs the beacon, is stated under [Fairness](#fairness--trust-model) and closes when the drand provider ships. An
+external audit is on the [Roadmap](#roadmap) before mainnet. Secrets never live in this repo.
 
 ## Engines
 
