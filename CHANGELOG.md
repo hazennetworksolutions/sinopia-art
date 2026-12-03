@@ -9,6 +9,11 @@ commits in this repository.
 
 ## Unreleased
 
+### Changed
+
+- README: the Team section names the networks Hazen Network Solutions validates (Gno.land and AtomOne, mainnet
+  and testnet).
+
 ## Site 0.9.15 (3 December 2026)
 
 ### Added

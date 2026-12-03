@@ -368,7 +368,7 @@ Dates are a plan, not a promise.
 
 ## Team
 
-Built by Hazen Network Solutions, a Gno.land validator operator.
+Built by Hazen Network Solutions, which runs validators on Gno.land and AtomOne, on both mainnet and testnet.
 
 [^engines]: The core page in gnoweb counts 16 engine records: these 14 plus two probe records registered by test
     accounts acting as a third party during rehearsal R3 (squatting tests); one of them is deprecated.
