@@ -1,5 +1,5 @@
 {
-  "_about": "DRAFT mainnet frontend profile (§5.6). NOT loadable as is: the namespace is a user decision (§6-1); `todo-namespace` must be replaced by the final one (deploy-chain.sh gate refuses it). rpc.gno.land first (M-29: our public RPC only as fallback); tx confirmation via the indexer (rpc.gno.land has tx_index off, hypothesis). CORS of our mainnet indexer for the site origin is an open item.",
+  "_about": "Draft mainnet frontend profile, not live: the namespace is still a placeholder (`todo-namespace`) and must be replaced before use.",
   "chainId": "gnoland-1",
   "label": "Gno.land",
   "rpc": [
