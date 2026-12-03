@@ -34,6 +34,13 @@ export function assertUnitPrice(v: number | bigint, what = "price"): bigint {
   return p;
 }
 
+/** A mint's max unit price: 0 (a free phase) ≤ p ≤ MaxUnitPrice. */
+export function assertMintPrice(v: number | bigint, what = "max unit price"): bigint {
+  const p = toUgnot(v, what);
+  if (p > MAX_UNIT_PRICE_UGNOT) throw new AmountError(`${what} must be between 0 and 1,000,000,000 GNOT`);
+  return p;
+}
+
 /** `std.Coins` string for one ugnot amount; "" for zero, as MsgCall expects. */
 export function coins(ugnot: bigint): string {
   if (ugnot < 0n) throw new AmountError("negative coins");

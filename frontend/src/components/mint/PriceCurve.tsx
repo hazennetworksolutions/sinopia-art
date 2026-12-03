@@ -145,7 +145,7 @@ export function FixedPrice({ phase, head, chainPrice }: { phase: Phase; head: nu
           : "The phase has ended";
   return (
     <div className="flex flex-col gap-1" data-testid="fixed-price">
-      <p className="font-mono text-3xl text-accent">{formatGnot(price)}</p>
+      <p className="font-mono text-3xl text-accent">{price === 0 ? "Free" : formatGnot(price)}</p>
       <p className="text-sm text-ink-2">Fixed price for the whole phase: it does not change from block to block.</p>
       <p className="text-xs text-muted">
         {when ? `${when} · ` : ""}blocks #{phase.startHeight}–#{phase.endHeight}, times are estimates at ≈ {(chain.avgBlockMs / 1000).toFixed(1)} s per block.

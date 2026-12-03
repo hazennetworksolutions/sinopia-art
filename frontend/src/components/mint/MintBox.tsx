@@ -101,8 +101,8 @@ function UploadGate(props: { c: Collection; phase: Phase; unitPrice: number | un
 }
 
 function MintForm({ c, phase, unitPrice: rawPrice }: { c: Collection; phase: Phase; unitPrice: number | undefined }) {
-  // mint.Price is -1 when no phase covers the block.
-  const unitPrice = rawPrice !== undefined && rawPrice > 0 ? rawPrice : undefined;
+  // mint.Price is -1 when no phase covers the block; 0 is a free phase.
+  const unitPrice = rawPrice !== undefined && rawPrice >= 0 ? rawPrice : undefined;
   const { account, switchNetwork } = useWallet();
   const stage = useWalletStage();
   const addr = account?.address;
@@ -141,7 +141,7 @@ function MintForm({ c, phase, unitPrice: rawPrice }: { c: Collection; phase: Pha
     <div className="panel flex flex-col gap-5 p-5" data-testid="mint-form">
       <div>
         <p className="eyebrow">Your price at this block</p>
-        <p className="mt-1 font-mono text-3xl text-accent">{unitPrice !== undefined ? formatGnot(unitPrice) : "—"}</p>
+        <p className="mt-1 font-mono text-3xl text-accent">{unitPrice === undefined ? "—" : unitPrice === 0 ? "Free" : formatGnot(unitPrice)}</p>
         <p className="mt-1 text-xs text-muted">
           {isDutch(phase)
             ? "You never pay more than this; if the price drops before inclusion, the difference is refunded."

@@ -46,7 +46,7 @@ export function CostBox({ cost, count, unitPrice, primaryBps, engineFeeBps, conn
           {count} × {formatGnot(unitPrice)}
         </dt>
         <dd className="text-right font-mono">{formatGnot(cost.subtotal)}</dd>
-        {cost.split && primaryBps !== undefined && (
+        {cost.split && cost.subtotal > 0n && primaryBps !== undefined && (
           <>
             <dt className="pl-3 text-xs text-muted">of which protocol fee ({primaryBps / 100}%)</dt>
             <dd className="text-right font-mono text-xs text-muted">{formatGnot(cost.split.protocol)}</dd>

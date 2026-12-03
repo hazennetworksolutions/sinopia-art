@@ -1,5 +1,5 @@
 import { chain } from "@/config/chain";
-import { AmountError, assertUnitPrice, coins, MAX_UNIT_PRICE_UGNOT, mulDivCeil, parseCoins } from "./amounts";
+import { AmountError, assertMintPrice, assertUnitPrice, coins, MAX_UNIT_PRICE_UGNOT, mulDivCeil, parseCoins } from "./amounts";
 import { realmAddress } from "./address";
 import { CORE_API, coreCallShapes, orderArgs, pickArgs } from "./coreApi";
 import { isAddress } from "./gnoValue";
@@ -69,6 +69,8 @@ const isTid: Check = (v) => TID.test(v);
 const isProof: Check = (v) => PROOF.test(v);
 const isCount: Check = (v) => /^(?:[1-9]|10)$/.test(v);
 const isPrice: Check = (v) => /^[1-9]\d{0,15}$/.test(v) && BigInt(v) <= MAX_UNIT_PRICE_UGNOT;
+/** Mint maxUnitPrice: 0 is a free phase (the realm's FloorPrice may be 0). */
+const isMintPrice: Check = (v) => /^(?:0|[1-9]\d{0,15})$/.test(v) && BigInt(v) <= MAX_UNIT_PRICE_UGNOT;
 const isAddr: Check = (v) => isAddress(v);
 /** An engine id = the realm path it was registered from (core engine records; ≤ 256 bytes). */
 export const isEngineId: Check = (v) => v.length <= 256 && /^gno\.land\/r\/[a-z0-9_]+(?:[/.-][a-z0-9_]+)*$/.test(v);
@@ -145,7 +147,7 @@ const TRADE_SPECS: Spec[] = [
     // func Mint(cur realm, cid string, count, maxUnitPrice int64, proof string) string
     realm: "mint",
     func: "Mint",
-    args: [isCid, isCount, isPrice, isProof],
+    args: [isCid, isCount, isMintPrice, isProof],
     send: (a) => BigInt(a[1]!) * BigInt(a[2]!),
     gas: (a) => mintGas(Number(a[1])),
     depositEstimate: (a) => BigInt(mintDeposit(Number(a[1]))),
@@ -384,9 +386,9 @@ function checkArgs(spec: Spec, args: string[]): void {
   });
 }
 
-function intArg(n: number | bigint, what: string): string {
+function intArg(n: number | bigint, what: string, assert = assertUnitPrice): string {
   try {
-    return assertUnitPrice(n, what).toString();
+    return assert(n, what).toString();
   } catch (err) {
     throw new MsgValidationError(err instanceof AmountError ? err.message : `${what} is invalid`);
   }
@@ -397,7 +399,7 @@ export function mintMsg(caller: string, cid: string, count: number, maxUnitPrice
   if (!Number.isSafeInteger(count) || count < 1 || count > MAX_MINT_PER_TX) {
     throw new MsgValidationError(`count must be 1..${MAX_MINT_PER_TX}`);
   }
-  return build(caller, "mint", "Mint", [cid, String(count), intArg(maxUnitPrice, "max unit price"), proof]);
+  return build(caller, "mint", "Mint", [cid, String(count), intArg(maxUnitPrice, "max unit price", assertMintPrice), proof]);
 }
 
 /**

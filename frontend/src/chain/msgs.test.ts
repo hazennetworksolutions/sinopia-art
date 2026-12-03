@@ -116,7 +116,6 @@ describe("builders refuse bad input", () => {
     () => mintMsg(BUYER, "1", 1.5, 1, ""),
     () => mintMsg(BUYER, "1", 1, 1.5, ""),
     () => mintMsg(BUYER, "1", 1, -1, ""),
-    () => mintMsg(BUYER, "1", 1, 0, ""),
     () => mintMsg(BUYER, "01", 1, 1, ""),
     () => mintMsg(BUYER, "1", 1, 1, "not-hex"),
     () => mintMsg(BUYER, "1", 1, 1_000_000_000_000_001, ""),
@@ -132,6 +131,16 @@ describe("builders refuse bad input", () => {
   it("does integer math beyond 2^53 for count × price", () => {
     const m = mintMsg(BUYER, "1", 10, 1_000_000_000_000_000, "");
     expect(m.value.send).toBe("10000000000000000ugnot");
+  });
+
+  it("builds a free mint (a phase priced 0) with an empty send", () => {
+    const m = mintMsg(BUYER, "1", 3, 0, "");
+    expect(m.value.args).toEqual(["1", "3", "0", ""]);
+    expect(m.value.send).toBe("");
+  });
+
+  it("still refuses a market price of 0", () => {
+    expect(() => buyMsg(BUYER, { cid: "1", tid: "1", price: 0, deposit: 0 })).toThrow();
   });
 
   it("accepts a merkle proof of hex hashes", () => {

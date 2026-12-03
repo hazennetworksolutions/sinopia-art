@@ -155,6 +155,8 @@ export function storageIssue(f: Pick<LocalFile, "mime" | "size" | "svgError"> & 
     if (f.mime === "svg" && f.size > LIMITS.maxSvgBytes) return `On-chain SVGs are at most ${LIMITS.maxSvgBytes.toLocaleString("en-US")} bytes (this one: ${f.size.toLocaleString("en-US")}).`;
     if (f.mime !== "svg" && f.size > LIMITS.maxRasterBytes) return `On-chain images are at most ${LIMITS.maxRasterBytes.toLocaleString("en-US")} bytes (this one: ${f.size.toLocaleString("en-US")}). Compress it or use IPFS.`;
     if (f.mime === "svg" && f.svgError) return `The chain refuses this SVG: ${f.svgError.replace(/^svg: /, "")}.`;
+    // On-chain art is shown through the same sanitizer (render budget included), so refuse what it would never show.
+    if (f.mime === "svg" && f.displayError) return `This SVG can not be shown on this site: ${f.displayError}. Simplify it (fewer nested <use> copies, smaller filters).`;
     return null;
   }
   if (f.size > LIMITS.maxIpfsBytes) return `IPFS files are at most ${LIMITS.maxIpfsBytes / 1024 / 1024} MiB.`;

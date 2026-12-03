@@ -88,8 +88,121 @@ export function sanitizeSvg(svgText: string): SanitizeResult {
 
   const cleaned = clean(root);
   if (!cleaned) return { ok: false, reason: "root element rejected" };
+  const over = renderBudgetIssue(cleaned);
+  if (over) return { ok: false, reason: over };
   cleaned.setAttribute("xmlns", SVG_NS);
   return { ok: true, svg: new XMLSerializer().serializeToString(cleaned), removed };
+}
+
+/**
+ * Render budget. A small file can still ask the browser for a huge amount of
+ * work: `<use>` chains double per level (30 levels of two `<use>` each in
+ * ~1.6 KB ask for 2^30 shapes), and filters can be given huge regions or many
+ * octaves. Every page that shows art would hang, so such art is refused and
+ * shown as the neutral placeholder. The limits sit far above what any
+ * platform engine draws (sanitize.test.ts checks every engine's samples).
+ */
+export const MAX_RENDER_NODES = 20_000;
+export const MAX_USE_DEPTH = 8;
+export const MAX_FILTER_PRIMITIVES = 64;
+export const MAX_NUM_OCTAVES = 10;
+/** Filter region bounds (fractions of the bounding box; filterUnits is not allowed, so always objectBoundingBox). */
+const MAX_FILTER_OFFSET = 1;
+const MAX_FILTER_SIZE = 3;
+
+function fraction(v: string | null): number | null {
+  if (v === null) return null;
+  const t = v.trim();
+  const n = Number.parseFloat(t);
+  if (!Number.isFinite(n)) return null;
+  return t.endsWith("%") ? n / 100 : n;
+}
+
+function hrefTarget(el: Element): string | null {
+  const h = (el.getAttribute("href") ?? el.getAttribute("xlink:href") ?? "").trim();
+  return h.startsWith("#") ? h.slice(1) : null;
+}
+
+/** Why this (already whitelisted) tree is too costly to render, or null. Exported for tests. */
+export function renderBudgetIssue(root: Element): string | null {
+  const all = [root, ...Array.from(root.getElementsByTagName("*"))];
+  const byId = new Map<string, Element>();
+  let primitives = 0;
+  for (const el of all) {
+    const id = el.getAttribute("id");
+    if (id && !byId.has(id)) byId.set(id, el); // first one wins, as getElementById
+    const name = el.localName.toLowerCase();
+    if (name.startsWith("fe") && name !== "femergenode") primitives++;
+    if (name === "filter") {
+      const x = fraction(el.getAttribute("x"));
+      const y = fraction(el.getAttribute("y"));
+      const w = fraction(el.getAttribute("width"));
+      const h = fraction(el.getAttribute("height"));
+      if ((x !== null && Math.abs(x) > MAX_FILTER_OFFSET) || (y !== null && Math.abs(y) > MAX_FILTER_OFFSET)) return "filter region too large";
+      if ((w !== null && w > MAX_FILTER_SIZE) || (h !== null && h > MAX_FILTER_SIZE)) return "filter region too large";
+    }
+    if (name === "feturbulence") {
+      const o = Number.parseFloat(el.getAttribute("numOctaves") ?? el.getAttribute("numoctaves") ?? "1");
+      if (Number.isFinite(o) && o > MAX_NUM_OCTAVES) return "too many turbulence octaves";
+    }
+  }
+  if (primitives > MAX_FILTER_PRIMITIVES) return "too many filter primitives";
+  const cost = renderCost(root, byId);
+  if (cost.cycle) return "<use> reference cycle";
+  if (cost.depth > MAX_USE_DEPTH) return "<use> nesting too deep";
+  if (cost.nodes > MAX_RENDER_NODES) return "too many shapes to draw";
+  return null;
+}
+
+/** Rendered nodes and <use> nesting of a tree (saturates just above MAX_RENDER_NODES). Exported for tests. */
+export function renderCost(root: Element, ids?: Map<string, Element>): { nodes: number; depth: number; cycle: boolean } {
+  let byId = ids;
+  if (!byId) {
+    byId = new Map();
+    for (const el of [root, ...Array.from(root.getElementsByTagName("*"))]) {
+      const id = el.getAttribute("id");
+      if (id && !byId.has(id)) byId.set(id, el);
+    }
+  }
+  const lookup = byId;
+  // Rendered nodes: each element counts 1 plus its children; a <use> also counts its target's subtree.
+  const CAP = MAX_RENDER_NODES + 1; // saturate, so chains never overflow
+  const memo = new Map<Element, { nodes: number; depth: number }>();
+  const active = new Set<Element>();
+  let cycle = false;
+  const visit = (el: Element): { nodes: number; depth: number } => {
+    const hit = memo.get(el);
+    if (hit) return hit;
+    if (active.has(el)) {
+      cycle = true;
+      return { nodes: CAP, depth: MAX_USE_DEPTH + 1 };
+    }
+    active.add(el);
+    let nodes = 1;
+    let depth = 0;
+    for (const child of Array.from(el.children)) {
+      const c = visit(child);
+      nodes = Math.min(CAP, nodes + c.nodes);
+      depth = Math.max(depth, c.depth);
+      if (cycle) break;
+    }
+    if (!cycle && el.localName.toLowerCase() === "use") {
+      const id = hrefTarget(el);
+      const target = id === null ? undefined : lookup.get(id);
+      if (target) {
+        const t = visit(target);
+        nodes = Math.min(CAP, nodes + t.nodes);
+        depth = Math.max(depth, t.depth + 1);
+      }
+    }
+    active.delete(el);
+    const out = { nodes, depth };
+    memo.set(el, out);
+    return out;
+  };
+  // Shapes inside <defs>/<symbol> render only through <use>; visiting from the root counts them once more, which errs on the safe side.
+  const total = visit(root);
+  return { ...total, cycle };
 }
 
 const SVG_DATA_URI = /^data:image\/svg\+xml;base64,([A-Za-z0-9+/]+={0,2})$/;
