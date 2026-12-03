@@ -18,6 +18,8 @@ commits in this repository.
 
 ### Changed
 
+- Collections 13 and 14 (wallet tests of the create flow) join the hidden test list, so Explore, the live drop and
+  "Recently revealed" show only real sales; their pages stay reachable by link.
 - Home page copy matches the engine policy: collect art from our signature engines, or launch from your own
   artworks or an engine you write. The "Open engines" principle now reads "Anyone can publish an engine".
 
