@@ -57,7 +57,7 @@ a second source, recorded on chain (see [Fairness & trust model](#fairness--trus
 | Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are our on-chain rehearsals (operator drops) | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
-| Tests | 1,183 frontend tests (66 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
+| Tests | 1,193 frontend tests (68 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
 | History | private development history since 31 Oct 2026, every stage dated in the changelog; this public repo is a snapshot | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
@@ -94,7 +94,7 @@ a second source, recorded on chain (see [Fairness & trust model](#fairness--trus
 **Checked**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
-- 1,183 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- 1,193 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
@@ -276,7 +276,7 @@ bash scripts/gno-test.sh ~/src/gno                                   # every pac
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
 
-**Frontend**: 1,183 tests in 66 files (vitest), run on 1 Dec 2026. The site parses real core output from the realms'
+**Frontend**: 1,193 tests in 68 files (vitest), run on 3 Dec 2026; CI runs them on every change to `frontend/`. The site parses real core output from the realms'
 contract filetests, and each engine's TypeScript twin is checked byte for byte against the Gno goldens.
 
 ```sh
