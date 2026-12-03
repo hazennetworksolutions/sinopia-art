@@ -56,7 +56,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are Sinopia drops | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
-| Tests | 1,193 frontend tests (68 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
+| Tests | 1,201 frontend tests (68 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
 | History | built since 31 Oct 2026, every stage dated in the changelog; open source since 3 Dec 2026 and developed in this repository | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
@@ -90,7 +90,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 **Verified**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
-- 1,193 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- 1,201 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
@@ -175,6 +175,8 @@ Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 2
 - **Engines reviewed (29 Nov):** after the 48 h timelock the multisig executed ops 7–20: 13 engines reviewed, 1 probe deprecated.
 - **1 Dec:** collections 1–12 labelled "Sinopia drop" on the site.
 - **3 Dec:** open-source release; development continues in this repository.
+- **Security review (3 Dec)** by Claude Mythos 5.2: no Critical or High issue; its Medium item, an SVG expansion
+  limit, is enforced by the site since 0.9.15. Mints priced 0 (free phases) work on the site too.
 
 ## How it is built
 
@@ -212,10 +214,13 @@ independent source next.
 
 ## Security
 
-Seven separate security review passes (31 Oct to 25 Nov 2026), one for each core version and module. None found a
-Critical or High issue. Every code finding of Medium severity was fixed with a regression test; the one design item,
-who runs the beacon, is stated under [Fairness](#fairness--trust-model) and closes when the drand provider ships. An
-external audit is on the [Roadmap](#roadmap) before mainnet. Secrets never live in this repo.
+Eight security review passes (31 Oct to 3 Dec 2026) across every core version and module, by different models: Claude
+Opus 5.5 and Claude Mythos 5.2, Anthropic's security model available through its Cyber Verification Program. None found
+a Critical or High issue. Medium code findings of the earlier passes were fixed with regression tests. The 3 Dec pass
+found one Medium item, an SVG expansion limit: the site enforces it since 0.9.15, and the on-chain check comes with the
+next core, together with that pass's Low and Info items. The one design item, who runs the beacon, is stated under
+[Fairness](#fairness--trust-model) and closes when the drand provider ships. An external audit is on the
+[Roadmap](#roadmap) before mainnet. Secrets never live in this repo.
 
 ## Engines
 
@@ -266,7 +271,7 @@ bash scripts/gno-test.sh ~/src/gno                                   # every pac
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
 
-**Frontend**: 1,193 tests in 68 files (vitest), run on 3 Dec 2026 and in CI on every change to `frontend/`. The site
+**Frontend**: 1,201 tests in 68 files (vitest), run on 3 Dec 2026 and in CI on every change to `frontend/`. The site
 parses real core output from the realms' contract filetests; each engine's TypeScript twin is checked byte for byte
 against the Gno goldens.
 
@@ -322,6 +327,7 @@ core: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/
 
 - **drand randomness provider:** built and tested; next it is rehearsed on Onyx with its keeper, and Sinopia drops move
   to it. On mainnet it uses `p/drand/v0` (an upstream pull request) or a copy of it.
+- **Next core release:** the on-chain SVG expansion check and the Low and Info items of the 3 Dec security review.
 - **External audit** of the core before mainnet.
 - **More engines and artists:** engine authors through the guide and licences in the Studio; collections by more artists.
 - **Mainnet:** a namespace (flat name `sinopia` requested through GovDAO; fallback: a registered nym name) and a soak

@@ -9,9 +9,25 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.15 (3 December 2026)
+
+### Added
+
+- Free mints: a sale phase priced 0 can be minted from the site. The price reads "Free", the cost box drops the fee
+  split, and the Mint message sends nothing (the realm already accepted a floor price of 0). Market prices still start
+  at 1 ugnot.
+- Render budget in the SVG sanitizer: art is refused (and shown as the neutral placeholder) when `<use>` copies would
+  draw more than 20,000 shapes, nest deeper than 8 levels or form a cycle, or when filters ask for a region beyond 3×
+  the shape, more than 10 turbulence octaves or more than 64 primitives. Tests include a 2^30-shape `<use>` chain in
+  under 2 KB and every platform engine's samples, which stay far below the limits.
+- The upload wizard applies the same rule to on-chain SVGs (it already did for IPFS), so a file the site would never
+  show is refused before upload.
+
 ### Changed
 
-- README: a shorter Security section with the number of review passes and what they found.
+- README: a shorter Security section with the number of review passes and what they found; the 3 Dec review pass
+  (Claude Mythos 5.2) added. Roadmap: the next core release carries the on-chain SVG expansion check and that
+  pass's Low and Info items.
 - README: shorter prose throughout; every number, table, link and command kept; "What's new" in date order.
 
 ## Site 0.9.14 (3 December 2026)
