@@ -2,7 +2,7 @@ const PRINCIPLES = [
   { title: "Your assets, your exits", body: "No admin key can move, approve or freeze your tokens. Cancelling a listing or transferring is never paused." },
   { title: "Every claim has a checker", body: "Prices, eligibility and provenance each have a read-only function on chain. This site only shows what they return." },
   { title: "Lives without this site", body: "Every collection is browsable directly on gno.land. If this website disappeared, the art would not." },
-  { title: "Open engines", body: "Anyone can register an engine. Reviewed engines get a badge, not a monopoly; mutable ones are flagged in red." },
+  { title: "Anyone can publish an engine", body: "Write an engine, register it and choose who may use it. Reviewed engines get a badge, not a monopoly; mutable ones are flagged in red." },
 ];
 
 export function Principles() {

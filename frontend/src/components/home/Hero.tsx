@@ -18,7 +18,7 @@ export function Hero() {
       </div>
       <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2 lg:self-start">
         <p className="max-w-xl text-lg text-ink-2">
-          Launch a collection from a generative engine or your own artworks. Every piece on {BRAND.name} can be checked against the chain.
+          Collect art drawn on chain by our engines, or launch a collection from your own artworks or an engine you write. Every piece on {BRAND.name} can be checked against the chain.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/mint/" className="btn btn-primary">

@@ -15,6 +15,11 @@ commits in this repository.
   against gno v1.8.0, split into six parallel package groups. Runs on pushes to `main` and pull requests that touch
   `realms/`, `scripts/gno-test.sh` or the workflow, and on demand. README shows its status badge.
 
+### Changed
+
+- Home page copy matches the engine policy: collect art from our signature engines, or launch from your own
+  artworks or an engine you write. The "Open engines" principle now reads "Anyone can publish an engine".
+
 ### Fixed
 
 - README: test counts updated to the measured 1,193 frontend tests in 68 files.
