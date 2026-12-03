@@ -9,6 +9,12 @@ commits in this repository.
 
 ## Unreleased
 
+### Added
+
+- CI for the realms (`.github/workflows/gno.yml`): `gno lint` + `gno test` on every package directory under `realms/`
+  against gno v1.8.0, split into six parallel package groups. Runs on pushes to `main` and pull requests that touch
+  `realms/`, `scripts/gno-test.sh` or the workflow, and on demand. README shows its status badge.
+
 ### Fixed
 
 - The site queries the public Onyx indexer first. Our own indexer sends no CORS header to browsers, so every page

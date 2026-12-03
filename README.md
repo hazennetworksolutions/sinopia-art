@@ -2,6 +2,8 @@
 
 ![Sinopia: every work shows its source. Nine artworks drawn on chain by Sinopia engines: Giornate II, Çınar, Kilim · Niyet, Ebru, Sima, Pafta, Cantiere, Strata and Rubrica](docs/img/hero.png)
 
+[![Gno tests](https://github.com/hazennetworksolutions/sinopia-art/actions/workflows/gno.yml/badge.svg)](https://github.com/hazennetworksolutions/sinopia-art/actions/workflows/gno.yml)
+
 **Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
 
 **[Live site](https://sinopia.land) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1)** · Onyx testnet (`onyx-1`) · Demo video coming soon
@@ -265,8 +267,8 @@ The site has the same guide with an in-browser SVG check: https://sinopia.land/s
 
 **Realm tests** (Gno): 61 package directories, 108 `_test.gno` files and 157 filetests; 124 files pin gas with
 `// Gas:` goldens so a cost regression fails the build. Target: **gno v1.8.0** (commit `fc79041`, the same commit as
-the v1.8.0-rc.1 tag that Onyx runs). Latest full regression: 59 package directories green (25 Nov 2026); the starter
-template's 2 packages were added the same day with their own green run.
+the v1.8.0-rc.1 tag that Onyx runs). Full regression: all 61 package directories green on gno v1.8.0, run in CI
+(`.github/workflows/gno.yml`) on every change to `realms/`.
 
 ```sh
 git clone --branch v1.8.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
