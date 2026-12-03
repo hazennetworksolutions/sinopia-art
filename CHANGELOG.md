@@ -9,6 +9,10 @@ commits in this repository.
 
 ## Unreleased
 
+Nothing yet.
+
+## Site 0.9.14 (3 December 2026)
+
 ### Added
 
 - CI for the realms (`.github/workflows/gno.yml`): `gno lint` + `gno test` on every package directory under `realms/`
