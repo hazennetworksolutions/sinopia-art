@@ -5,6 +5,24 @@ import { ENGINE_TWINS, GENESIS_CHAIN_TRAIT_TYPES, GENESIS_ENGINE_ID } from "./bu
 
 export { GENESIS_ENGINE_ID, platformEngineId } from "./bundled";
 
+const SHORT_ENGINE = /^[a-z][a-z0-9]{0,31}$/;
+
+/**
+ * Studio's ?engine= value: a full engine id, or the short name of a platform
+ * engine ("giornatev2"), which keeps shared links short. Anything else is
+ * passed through and matched against the registry as an id.
+ */
+export function engineFromParam(param: string): string {
+  return SHORT_ENGINE.test(param) ? `${chain.namespace}/engines/${param}` : param;
+}
+
+/** The ?engine= value for an engine id: the short name for platform engines, else the full id. */
+export function engineParamFor(id: string): string {
+  const prefix = `${chain.namespace}/engines/`;
+  const rest = id.startsWith(prefix) ? id.slice(prefix.length) : "";
+  return SHORT_ENGINE.test(rest) ? rest : id;
+}
+
 /**
  * What this site knows about the genesis engine without asking the chain.
  * Studio falls back to it (clearly labelled) when the engine registry can

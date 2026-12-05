@@ -9,6 +9,14 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.16 (5 December 2026)
+
+### Added
+
+- Short Studio links: `/studio/?engine=giornatev2` opens a platform engine by its short name, and picking an engine in
+  the Studio writes the short form to the address bar. Full engine ids still work, and engines outside the platform
+  namespace keep their full id.
+
 ### Changed
 
 - README: the Team section names the networks Hazen Network Solutions validates (Gno.land and AtomOne mainnet) and links its website.

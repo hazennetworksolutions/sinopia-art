@@ -11,7 +11,7 @@ import { useEngines, useRenderWith, useStudioTraits } from "@/data/hooks";
 import { qk } from "@/data/keys";
 import { defaults, encodeParams, parseParamsSchema, type ParamValues } from "@/engines/paramsSchema";
 import { bundledFingerprint } from "@/engines/localArt";
-import { GENESIS_LOCAL_RECORD, LOCAL_ENGINES, localPreviewable, platformEngineId, studioSeed } from "@/engines/studio";
+import { engineFromParam, engineParamFor, GENESIS_LOCAL_RECORD, LOCAL_ENGINES, localPreviewable, platformEngineId, studioSeed } from "@/engines/studio";
 import { Address } from "../Address";
 import { EnginePolicyBadge, EngineStatus } from "../Badges";
 import { SafeText } from "../SafeText";
@@ -116,7 +116,8 @@ export function StudioView() {
   const list = registryDown ? [GENESIS_LOCAL_RECORD] : engines.data;
   // No ?engine=: open on the first hero engine (a striking one), else the registry's first.
   const featured = chain.heroEngines.map(platformEngineId).find((id) => list?.some((e) => e.id === id));
-  const engine = list?.find((e) => e.id === engineParam) ?? list?.find((e) => e.id === featured) ?? list?.[0];
+  const wanted = engineFromParam(engineParam);
+  const engine = list?.find((e) => e.id === wanted) ?? list?.find((e) => e.id === featured) ?? list?.[0];
 
   const schema = useMemo(() => parseParamsSchema(engine?.manifest.paramsSchema ?? "{}"), [engine]);
   const [valuesByEngine, setValuesByEngine] = useState<Record<string, ParamValues>>({});
@@ -196,7 +197,7 @@ export function StudioView() {
             <label htmlFor="engine" className="eyebrow">
               Engine
             </label>
-            <select id="engine" className="field min-w-0" value={engine.id} onChange={(e) => router.replace(`${pathname}?engine=${encodeURIComponent(e.target.value)}`)}>
+            <select id="engine" className="field min-w-0" value={engine.id} onChange={(e) => router.replace(`${pathname}?engine=${encodeURIComponent(engineParamFor(e.target.value))}`)}>
               {(list ?? []).map((e) => (
                 <option key={e.id} value={e.id} title={e.id}>
                   {`${e.manifest.name}${e.id.startsWith(`${chain.namespace}/engines/`) ? "" : ` · by ${e.manifest.author.slice(0, 7)}…${e.manifest.author.slice(-4)}`}`}
