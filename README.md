@@ -6,7 +6,7 @@
 
 **Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
 
-**[Live site](https://sinopia.land) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1)** · Onyx testnet (`onyx-1`) · Demo video coming soon
+**[Live site](https://sinopia.land) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1)** · Onyx testnet (`onyx-1`) · **[▶ Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s)**
 
 - **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload
   hand-drawn work into a sealed on-chain store.
@@ -155,7 +155,7 @@ License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine'
   allowlist check) and a starter engine with tests; per-engine notes in [`docs/engines/`](docs/engines/); realm API and
   decisions in [`realms/README.md`](realms/README.md); every development stage since 31 Oct 2026 in
   [`CHANGELOG.md`](CHANGELOG.md).
-- Demo video (~2 min): coming soon.
+- [Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s): the platform, the engines, a drop, the market and Verify, on Onyx.
 - Every link in this README opens without a wallet.
 
 ## What's new during the hackathon (since 23 Nov)

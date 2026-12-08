@@ -9,6 +9,10 @@ commits in this repository.
 
 ## Unreleased
 
+### Docs
+
+- README links the demo video (2:30): https://www.youtube.com/watch?v=8LlzK7kUR9s. README only, no site release.
+
 ## Site 0.9.16 (5 December 2026)
 
 ### Added
