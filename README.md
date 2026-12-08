@@ -6,12 +6,37 @@
 
 **Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
 
-**[Live site](https://sinopia.land) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1)** · Onyx testnet (`onyx-1`) · **[▶ Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s)**
+**[▶ Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1) · [Recompute that token from chain](https://sinopia.land/token/?c=11&t=1)**
+
+Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 
 - **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload
   hand-drawn work into a sealed on-chain store.
 - **Collectors:** recompute any token's image from the chain, byte for byte, from any node, without trusting this site.
 - **Everyone:** if the site goes away, every collection and token is still readable in gnoweb.
+
+## For judges
+
+| Criterion | What to look at | Where |
+|---|---|---|
+| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); 1,206 frontend tests and the Gno suite (108 test files, 157 filetests) green in CI on gno v1.8.0; rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
+| User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
+| Creativity | 13 generative engines, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
+| Docs & demo | demo video, one-page architecture, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
+
+**Collections on chain** (`core.Collections(0, 100)`):
+
+| cid | Collection | Engine | Minted | Open |
+|---|---|---|---|---|
+| 3 | Kilimv2 · Study (Kilim · Niyet) | `kilimv2` | 10 / 10 | [site](https://sinopia.land/collection/?c=3) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/3) |
+| 4 | Giornatev2 · Study (Giornate II) | `giornatev2` | 10 / 10 | [site](https://sinopia.land/collection/?c=4) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/4) |
+| 6 | Sima · Study | `sima` | 10 / 10 | [site](https://sinopia.land/collection/?c=6) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/6) |
+| 9 | Cinar · Study (Çınar) | `cinar` | 10 / 10 | [site](https://sinopia.land/collection/?c=9) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/9) |
+| 11 | Ebru · Study | `ebru` | 10 / 10 | [site](https://sinopia.land/collection/?c=11) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11) |
+| 12 | Sinopia Upload · Study | `upload` | 4 / 4 | [site](https://sinopia.land/collection/?c=12) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/12) |
+
+Collections 1, 2, 5, 7, 8 and 10 are rehearsal runs (probes, E2E, mint-10, open and badge modes) and 13–14 are a
+tester's Genesis runs; Explore lists them behind "Show platform test collections", and every page stays open by link.
 
 An engine is a Gno package that turns a seed into an SVG; a node runs it (`core.TokenURI`), so a generative token's
 image is computed, not stored off chain. Seeds come from an on-chain commit–reveal between the creator and a second
@@ -29,9 +54,10 @@ source ([Fairness & trust model](#fairness--trust-model)).
 
 ## Contents
 
+- [For judges](#for-judges)
 - [At a glance](#at-a-glance)
 - [Try it](#try-it)
-- [For judges: evidence per criterion](#for-judges-evidence-per-criterion)
+- [Evidence per criterion](#evidence-per-criterion)
 - [What's new during the hackathon (since 23 Nov)](#whats-new-during-the-hackathon-since-23-nov)
 - [How it is built](#how-it-is-built)
 - [Fairness & trust model](#fairness--trust-model)
@@ -53,10 +79,10 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Packages on chain | 37 (`p/` and `r/` under `…/sinopia4/…`) | gnoweb namespace listing `/u/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` |
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
-| Use on chain | 14 collections, 114 tokens minted (read at height 1,533,504, 1 Dec 2026); collections 1–12 are Sinopia drops | `core.CollectionCount()`, `core.Collections(0, 100)` |
+| Use on chain | 14 collections, 114 tokens minted (read at height 1,717,049, 8 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
-| Tests | 1,201 frontend tests (68 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
+| Tests | 1,206 frontend tests (69 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
 | History | built since 31 Oct 2026, every stage dated in the changelog; open source since 3 Dec 2026 and developed in this repository | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
@@ -85,12 +111,12 @@ source ([Fairness & trust model](#fairness--trust-model)).
 5. **Reveal now** with your secret file; the beacon reveals right after. The collection becomes Final with a `2/2` badge
    and the reveal ceremony flips the cards. The beacon transactions take a few blocks, so this takes longer than 2 minutes.
 
-## For judges: evidence per criterion
+## Evidence per criterion
 
 **Verified**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
-- 1,201 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- 1,206 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
@@ -271,7 +297,7 @@ bash scripts/gno-test.sh ~/src/gno                                   # every pac
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
 
-**Frontend**: 1,201 tests in 68 files (vitest), run on 3 Dec 2026 and in CI on every change to `frontend/`. The site
+**Frontend**: 1,206 tests in 69 files (vitest), run on 5 Dec 2026 and in CI on every change to `frontend/`. The site
 parses real core output from the realms' contract filetests; each engine's TypeScript twin is checked byte for byte
 against the Gno goldens.
 

@@ -9,9 +9,20 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.17 (8 December 2026)
+
+### Changed
+
+- Explore and the home page show the engine studies (collections 3, 4, 6, 9, 11 and 12) by default. Only the rehearsal
+  runs (1, 2, 5, 7, 8, 10) and a tester's Genesis runs (13, 14) sit behind "Show platform test collections"; every page
+  stays open by link.
+
 ### Docs
 
-- README links the demo video (2:30): https://www.youtube.com/watch?v=8LlzK7kUR9s. README only, no site release.
+- README opens with three links: the demo video, a token in the no-wallet gallery and the same token's Recompute from
+  chain. A short "For judges" table and the list of collections on chain follow; the longer evidence moved below as
+  "Evidence per criterion". Test counts updated to 1,206 tests in 69 files.
+- README links the demo video (2:30): https://www.youtube.com/watch?v=8LlzK7kUR9s.
 
 ## Site 0.9.16 (5 December 2026)
 
