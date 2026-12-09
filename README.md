@@ -25,7 +25,7 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 | Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.0; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
 | User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 13 generative engines, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
-| Docs & demo | demo video, one-page architecture, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
+| Docs & demo | demo video, one-page architecture, byte-level [seed format](docs/seed-format.md) checked against a live token, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
 
 **Collections on chain** (`core.Collections(0, 100)`):
 
@@ -155,6 +155,10 @@ License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine'
   differential corpus, apart from documented stricter rules.
 - **Engine squatting is blocked.** The platform engines' fingerprints are reserved in core's source; third parties
   reserve theirs with commit–reveal (`ReserveFingerprint`) before publishing. Rehearsed on chain (R3).
+- **Wallet-only payments.** `mint.Mint` and `market.Buy` take coins only from a wallet's own call, so no realm can
+  spend coins a user attached for something else.
+- **Listing deposit return.** The buyer pays the seller back the storage deposit Gno frees when a listing is removed: a
+  timelocked core value (407,700 ugnot today, capped at 5 GNOT), pinned at List.
 - **Measured costs** (Onyx, gas price 1 ugnot per 1,000 gas): Mint ×10 in one tx 25.3M–31.4M gas (≈ 0.03 GNOT fee);
   Create 32.1M–41.1M; `market.Buy` 29.5M; a 256 KiB PNG appended in one tx 33.2M gas (27.8 GNOT storage deposit).
 
@@ -182,7 +186,8 @@ License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine'
 
 ### Docs & demo
 
-- One-page [architecture](docs/architecture.md); engine guide
+- One-page [architecture](docs/architecture.md); the byte-level [seed format](docs/seed-format.md) with a worked example
+  read from the chain; engine guide
   [`docs/engines/write-an-engine.md`](docs/engines/write-an-engine.md) (also at `/studio/write/` with an in-browser SVG
   allowlist check) and a starter engine with tests; per-engine notes in [`docs/engines/`](docs/engines/); realm API and
   decisions in [`realms/README.md`](realms/README.md); every development stage since 31 Oct 2026 in
@@ -394,6 +399,10 @@ next core, together with that pass's Low and Info items. The one design item, wh
 Namespace `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` on `onyx-1` (testnet; mainnet paths will differ, see Roadmap).
 Gallery home in gnoweb: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery ·
 core: https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/core
+
+**Fresh chain.** The 37 packages in `realms/` deploy in waves with the deploy tool (stage, gate, waves, bootstrap,
+read-only `check`), the same run as R1–R4 on 27 Nov 2026; the site follows with one profile file
+(`deploy/chains/<chain>.json`).
 
 <details>
 <summary>Package paths</summary>

@@ -9,6 +9,12 @@ commits in this repository.
 
 ## Unreleased
 
+### Docs
+
+- `docs/seed-format.md`: commitments, mint entropy, salt and token seed byte for byte, with a worked example read from
+  the chain (collection 11, token 1; every value checked on 10 Dec 2026).
+- README: wallet-only payments for Mint and Buy, the listing deposit return, and how a fresh chain is deployed.
+
 ## Site 0.9.20 (10 December 2026)
 
 ### Changed
