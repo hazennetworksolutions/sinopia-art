@@ -9,6 +9,13 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.19 (9 December 2026)
+
+### Fixed
+
+- Countdowns, calendar files and "opens in" times on `onyx-1` use 3.82 s per block, measured over the last 10,000
+  blocks (it was 3.54 s), so the Ebru · First Edition countdown now points at 15:00 UTC.
+
 ## Site 0.9.18 (9 December 2026)
 
 ### Added

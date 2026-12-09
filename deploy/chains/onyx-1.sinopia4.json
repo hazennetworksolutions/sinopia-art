@@ -22,6 +22,7 @@
     "assets": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/assets/v1",
     "upload": "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/upload"
   },
+  "avgBlockMs": 3820,
   "gasPrice": "1ugnot/1000gas",
   "provenanceDomain": "art",
   "listingDepositUgnot": 407700,
