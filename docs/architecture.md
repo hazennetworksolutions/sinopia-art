@@ -17,7 +17,7 @@ flowchart LR
     MINT["mint/v1<br/>phases · fixed/Dutch · caps"]
     MKT["market/v1<br/>approval-based, no escrow"]
     ASSETS["assets/v1 + engines/upload<br/>sealed upload stores"]
-    RAND["randomness/drand<br/>provider (written, not live)"]
+    RAND["randomness/drand<br/>provider (ready, planned for upcoming drops)"]
     READ["reader<br/>batch JSON"]
     GAL["gallery<br/>gnoweb Render"]
   end
@@ -102,7 +102,8 @@ Final, so nobody trades on early knowledge. The second source is chosen at launc
   `beacon-only` means the creator stayed silent and the beacon finished alone.
 - **Randomness provider**: a realm approved by a timelocked admin op, e.g. a drand relay that verifies the round's BLS
   signature on chain. The round is bound by the creator's reveal, before its value is on chain. The drand provider
-  (`r/randomness/drand`) is built and tested and ships next.
+  (`r/randomness/drand`) is built and tested and planned for upcoming drops. The formulas, byte for byte, with a worked
+  example from the chain: [`seed-format.md`](seed-format.md).
 
 The platform beacon is run by Sinopia; for Sinopia drops both commitments come from Sinopia, and drand adds an
 independent source next.

@@ -37,7 +37,7 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 | 9 | Cinar · Study (Çınar) | `cinar` | 10 / 10 | [site](https://sinopia.land/collection/?c=9) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/9) |
 | 11 | Ebru · Study | `ebru` | 10 / 10 | [site](https://sinopia.land/collection/?c=11) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11) |
 | 12 | Sinopia Upload · Study | `upload` | 4 / 4 | [site](https://sinopia.land/collection/?c=12) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/12) |
-| 15 | Ebru · First Edition (public drop, 10–13 Dec) | `ebru` | sale open 10 Dec | [mint](https://sinopia.land/mint/?c=15) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/15) |
+| 15 | Ebru · First Edition (public drop, 10–13 Dec) | `ebru` | 4 / 64 reserved; sale 10–13 Dec | [mint](https://sinopia.land/mint/?c=15) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/15) |
 
 Collections 1, 2, 5, 7, 8 and 10 are rehearsal runs (probes, E2E, mint-10, open and badge modes) and 13–14 are a
 tester's Genesis runs; Explore lists them behind "Show platform test collections", and every page stays open by link.
@@ -85,7 +85,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Packages on chain | 37 (`p/` and `r/` under `…/sinopia4/…`) | gnoweb namespace listing `/u/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` |
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
-| Use on chain | 14 collections, 114 tokens minted (read at height 1,717,049, 8 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies; collection 15 (Ebru · First Edition) is the first public drop | `core.CollectionCount()`, `core.Collections(0, 100)` |
+| Use on chain | 15 collections, 118 tokens minted (read at height 1,743,433, 9 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies; collection 15 (Ebru · First Edition) is the first public drop | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig `g1ryl5mufrlaa27reqkkd9sm7r64q2s5pdsr93m5`, ~48 h timelock on every op, bounded pause ([members](#how-sinopia-drops-work)) | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
 | Tests | 1,206 frontend tests (69 files); 109 Gno `_test.gno` files + 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155), 124 of them with pinned gas; 51/51 mutants caught | [Tests & rehearsals](#tests--rehearsals) |
@@ -127,7 +127,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
 **Roadmap** (details in [Roadmap](#roadmap))
-- The drand randomness provider: built and tested, ships next.
+- The drand randomness provider: built and tested, planned for upcoming drops.
 - An external audit of the core.
 - More engines and more artists.
 - Mainnet.
@@ -342,7 +342,7 @@ bash scripts/gno-test.sh ~/src/gno                                   # every pac
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
 
-**Frontend**: 1,206 tests in 69 files (vitest), run on 5 Dec 2026 and in CI on every change to `frontend/`. The site
+**Frontend**: 1,206 tests in 69 files (vitest), run on 9 Dec 2026 and in CI on every change to `frontend/`. The site
 parses real core output from the realms' contract filetests; each engine's TypeScript twin is checked byte for byte
 against the Gno goldens.
 

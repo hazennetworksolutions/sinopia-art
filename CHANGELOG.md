@@ -14,6 +14,8 @@ commits in this repository.
 - `docs/seed-format.md`: commitments, mint entropy, salt and token seed byte for byte, with a worked example read from
   the chain (collection 11, token 1; every value checked on 10 Dec 2026).
 - README: wallet-only payments for Mint and Buy, the listing deposit return, and how a fresh chain is deployed.
+- README and `docs/architecture.md` brought in line with the current state: 15 collections and 118 tokens on chain (height
+  1,743,433), Ebru · First Edition's 4 reserved sheets, drand planned for upcoming drops, a link to the seed format.
 
 ## Site 0.9.20 (10 December 2026)
 
