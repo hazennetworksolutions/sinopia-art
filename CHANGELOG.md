@@ -9,6 +9,10 @@ commits in this repository.
 
 ## Unreleased
 
+### CI
+
+- The Gno test workflow also runs daily, so its badge always reflects the current `main`.
+
 ## Site 0.9.19 (9 December 2026)
 
 ### Fixed

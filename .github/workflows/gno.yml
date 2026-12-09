@@ -15,6 +15,9 @@ on:
       - 'realms/**'
       - 'scripts/gno-test.sh'
       - '.github/workflows/gno.yml'
+  # daily, so the badge always shows a run on the current main even when realms/ did not change
+  schedule:
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
