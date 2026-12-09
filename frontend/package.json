@@ -1,6 +1,6 @@
 {
   "name": "art-platform-frontend",
-  "version": "0.9.19",
+  "version": "0.9.20",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

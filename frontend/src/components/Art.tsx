@@ -127,9 +127,11 @@ interface ChainArtProps {
   check?: ArtCheck;
   /** Uploaded collections: verification state of the file (useTokenArtView().upload). */
   upload?: UploadArtState;
+  /** A short line shown on the placeholder while the art loads (large views only). */
+  loadingNote?: string;
 }
 
-export function ChainArt({ uri, label, loading, className = "", check = "chain", upload }: ChainArtProps) {
+export function ChainArt({ uri, label, loading, className = "", check = "chain", upload, loadingNote }: ChainArtProps) {
   const hydrated = useHydrated();
   const safe = useMemo(() => (hydrated && uri ? displayable(uri) : null), [hydrated, uri]);
   const shown = Boolean(uri && !loading && hydrated && safe);
@@ -143,7 +145,12 @@ export function ChainArt({ uri, label, loading, className = "", check = "chain",
       {problem && hydrated ? (
         <UploadProblem state={upload} label={label} />
       ) : !uri || loading || !hydrated ? (
-        <Skeleton className="h-full w-full" label={`Loading ${label}`} />
+        <>
+          <Skeleton className="h-full w-full" label={`Loading ${label}`} />
+          {loadingNote && (
+            <p className="absolute inset-x-0 bottom-4 px-4 text-center font-mono text-xs tracking-wide text-muted">{loadingNote}</p>
+          )}
+        </>
       ) : safe ? (
         // eslint-disable-next-line @next/next/no-img-element -- data:/own blob: URI, static export
         <img src={safe.src} alt={label} className={`anim-fade ${safe.raster ? "object-contain!" : ""}`} decoding="async" {...ART_TIMING} />

@@ -22,7 +22,7 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 
 | Criterion | What to look at | Where |
 |---|---|---|
-| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); 1,206 frontend tests and the Gno suite (108 test files, 157 filetests) green in CI on gno v1.8.0; rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
+| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.0; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
 | User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 13 generative engines, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
 | Docs & demo | demo video, one-page architecture, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
@@ -65,10 +65,12 @@ source ([Fairness & trust model](#fairness--trust-model)).
 - [What's new during the hackathon (since 23 Nov)](#whats-new-during-the-hackathon-since-23-nov)
 - [How it is built](#how-it-is-built)
 - [Fairness & trust model](#fairness--trust-model)
-- [Security](#security)
+- [How Sinopia drops work](#how-sinopia-drops-work)
+- [What the chain rejects](#what-the-chain-rejects)
 - [Engines](#engines)
 - [Write your own engine](#write-your-own-engine)
 - [Tests & rehearsals](#tests--rehearsals)
+- [Security](#security)
 - [Live deployment](#live-deployment)
 - [Roadmap](#roadmap)
 - [License](#license)
@@ -84,9 +86,9 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
 | Use on chain | 14 collections, 114 tokens minted (read at height 1,717,049, 8 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies; collection 15 (Ebru · First Edition) is the first public drop | `core.CollectionCount()`, `core.Collections(0, 100)` |
-| Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
+| Admin | 2/3 multisig `g1ryl5mufrlaa27reqkkd9sm7r64q2s5pdsr93m5`, ~48 h timelock on every op, bounded pause ([members](#how-sinopia-drops-work)) | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
-| Tests | 1,206 frontend tests (69 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |
+| Tests | 1,206 frontend tests (69 files); 109 Gno `_test.gno` files + 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155), 124 of them with pinned gas; 51/51 mutants caught | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on `onyx-1`, 27 Nov 2026 | tx heights and hashes below |
 | History | built since 31 Oct 2026, every stage dated in the changelog; open source since 3 Dec 2026 and developed in this repository | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
@@ -120,7 +122,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 **Verified**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
-- 1,206 frontend tests and the Gno suite (108 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- 51/51 mutants of the security checks, every one caught by a test; 1,206 frontend tests and the Gno suite (109 `_test.gno` files, 157 filetests) green on gno v1.8.0.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
@@ -242,15 +244,49 @@ mint entropy. Every commitment, reveal and seed is on chain; anyone can recomput
 The platform beacon is run by Sinopia; for Sinopia drops both commitments come from Sinopia, and drand adds an
 independent source next.
 
-## Security
+## How Sinopia drops work
 
-Eight security review passes (31 Oct to 3 Dec 2026) across every core version and module, by different models: Claude
-Opus 5.5 and Claude Mythos 5.2, Anthropic's security model available through its Cyber Verification Program. None found
-a Critical or High issue. Medium code findings of the earlier passes were fixed with regression tests. The 3 Dec pass
-found one Medium item, an SVG expansion limit: the site enforces it since 0.9.15, and the on-chain check comes with the
-next core, together with that pass's Low and Info items. The one design item, who runs the beacon, is stated under
-[Fairness](#fairness--trust-model) and closes when the drand provider ships. An external audit is on the
-[Roadmap](#roadmap) before mainnet. Secrets never live in this repo.
+1. **Launch.** The creator commits a secret and freezes the engine, parameters, supply and sale phases.
+2. **Beacon commitment.** The platform beacon commits before any token exists; minting opens after it.
+3. **Showcase reserve (optional).** Between the beacon's commitment and the sale, the creator may reserve up to 10 % of
+   the supply. A reserve is a mint like any other: it feeds the mint entropy and shows in Provenance. Ebru · First
+   Edition reserves 4 of its 64 sheets (tokens 1–4) for the showcase.
+4. **Sale.** Phases, prices, wallet caps and allowlists exactly as frozen at Launch.
+5. **Reveal and Final.** Both secrets open, core derives every seed, and the art is fixed; anyone can press
+   **Recompute from chain** on any token.
+
+**Admin.** A 2-of-3 multisig, `g1ryl5mufrlaa27reqkkd9sm7r64q2s5pdsr93m5` (threshold and keys readable at
+`auth/accounts/g1ryl5mufrlaa27reqkkd9sm7r64q2s5pdsr93m5`), with members `g1rt02p90n94ejfpwh3y7k0rzn6z7et7y3e3ldj3`,
+`g1ytttxwz5zh3mcmc08tmmrcndm5f0a3ht2q7p7m` and `g1mmet2hrfw52fhz0fypuks9tllt06tgu72hwl32`. Every op waits out the
+≈ 48 hour timelock. The platform beacon stays unchanged while any collection is scheduled, minting or waiting for its
+reveal.
+
+**Next.**
+- **Independent randomness from drand:** the provider is ready in this repository
+  ([`realms/r/randomness/drand`](realms/r/randomness/drand)); it verifies drand's BLS signatures on chain and is
+  planned for upcoming drops.
+- **Next core:** the beacon is pinned to each collection at Launch; beacon-only results get their own flag in
+  Provenance; a randomness provider answers only while it is active; `holders:` allowlists count each token once.
+
+## What the chain rejects
+
+Every rejection below is a reproducible test that runs in CI on gno v1.8.0, with the exact message core gives.
+
+| Attempt | Result | Test |
+|---|---|---|
+| A realm or a wallet that is not the collection's minter creates tokens | `only the collection's bound minter` | [`r/core/zz_rejects_test.gno`](realms/r/core/zz_rejects_test.gno) `TestRejects_MintFromAnotherRealm` |
+| Someone other than the beacon commits, or reveals the beacon's secret (even the right one) | `only the configured beacon can commit` / `can reveal` | `TestRejects_BeaconImpersonation`, `TestRejects_BeaconSecretFromAnotherAddress` |
+| A secret that does not match its commitment, a secret sent while the sale is open, another address revealing the creator's secret, the beacon going first outside its grace window | `secret does not match the creator commitment`, `secrets are accepted only after the sale closed`, … | `TestRejects_WrongOrEarlySecret` |
+| Moving a token before the reveal | `tokens are locked until the collection is final` | `TestRejects_TransferBeforeReveal` |
+| A non-admin op, an op before its timelock, a fee above its cap | `admin only`, `timelocked until height …`, `… bps` | `TestRejects_AdminPowers` |
+| An engine overwriting core's token object or writing core state from its own code | refused by the GnoVM (another realm's state is read-only); the creation or registration aborts | [`z_evil_engine_filetest.gno`](realms/r/core/z_evil_engine_filetest.gno), [`z_evil_validate_filetest.gno`](realms/r/core/z_evil_validate_filetest.gno), [`z_evil_media_filetest.gno`](realms/r/core/z_evil_media_filetest.gno) |
+| SVG with `<script>`, `on*=` handlers, outside `href` or `url()`, entities, CSS image functions | `svg: …` | [`p/safe/v2/zz_audit_svg_regress_test.gno`](realms/p/safe/v2/zz_audit_svg_regress_test.gno), the 5,431-case corpus in `zz_svg_corpus_test.gno` |
+| Taking over another artist's upload store or collection | refused | [`r/engines/upload/z_upload_evil_filetest.gno`](realms/r/engines/upload/z_upload_evil_filetest.gno) |
+| On Onyx: a copy of a reserved platform engine registered by another address | refused at height 1451194, tx `wvUdljD8yyMy7/Fsj/LB7IqDieAQySna9AJnhoicsUY=` | rehearsal R3 |
+
+```sh
+bash scripts/gno-test.sh ~/src/gno r/core -- -run 'TestRejects|TestDefense' -v
+```
 
 ## Engines
 
@@ -290,10 +326,10 @@ check: https://sinopia.land/studio/write/
 
 ## Tests & rehearsals
 
-**Realm tests** (Gno): 61 package directories, 108 `_test.gno` files and 157 filetests; 124 files pin gas with
+**Realm tests** (Gno): 61 package directories, 109 `_test.gno` files and 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155); 124 files pin gas with
 `// Gas:` goldens, so a cost regression fails the build. Target **gno v1.8.0** (commit `fc79041`, the same commit as
 the v1.8.0-rc.1 tag Onyx runs). All 61 directories are green on gno v1.8.0 in CI (`.github/workflows/gno.yml`), run on
-every change to `realms/`.
+every change to `realms/` and daily.
 
 ```sh
 git clone --branch v1.8.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
@@ -325,6 +361,33 @@ Engine runs for Kilim · Niyet, Giornate II, Sima, Çınar and Ebru: 10 tokens e
 identical to the TypeScript twin 10/10.
 
 </details>
+
+### Mutation testing
+
+[`scripts/mutants.py`](scripts/mutants.py) breaks each security check of the realms once and requires a failing Gno
+test for every break: commit–reveal (14), salt and seed derivation (6), fee, royalty and engine-fee split (8), mint
+checks (6), market and listing deposit (6), admin timelock and pause budget (5), SVG allowlist (6). Result on gno
+v1.8.0: **51/51 mutants caught**. It runs in CI ([`mutants.yml`](.github/workflows/mutants.yml)) on every change to
+`realms/` and weekly.
+
+```sh
+python3 scripts/mutants.py ~/src/gno          # all mutants, a table at the end
+python3 scripts/mutants.py --list             # what each mutant breaks
+```
+
+## Security
+
+Evidence first: every security check is covered by a test that fails when the check is broken
+([mutation testing](#mutation-testing), 51/51); the refusals are listed under
+[What the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 ran on chain ([Tests & rehearsals](#tests--rehearsals)).
+
+Eight security review passes (31 Oct to 3 Dec 2026) across every core version and module, by different models: Claude
+Opus 5.5 and Claude Mythos 5.2, Anthropic's security model available through its Cyber Verification Program. None found
+a Critical or High issue. Medium code findings of the earlier passes were fixed with regression tests. The 3 Dec pass
+found one Medium item, an SVG expansion limit: the site enforces it since 0.9.15, and the on-chain check comes with the
+next core, together with that pass's Low and Info items. The one design item, who runs the beacon, is stated under
+[Fairness](#fairness--trust-model) and closes when the drand provider ships. An external audit is on the
+[Roadmap](#roadmap) before mainnet. Secrets never live in this repo.
 
 ## Live deployment
 

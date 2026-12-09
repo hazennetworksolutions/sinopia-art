@@ -74,7 +74,7 @@ export function TokenView() {
     <div className="wrap flex flex-col gap-12 py-10 md:py-14">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
         <div className="flex flex-col gap-3">
-          <ChainArt uri={art.uri} check={art.check} upload={art.upload} label={label} className="rounded-[14px]" />
+          <ChainArt uri={art.uri} check={art.check} upload={art.upload} label={label} className="rounded-[14px]" loadingNote="Drawing the artwork from on-chain inputs…" />
           {upload ? (
             <>
               <UploadArtCaption cid={cid} tid={tid} state={art.upload} gateways={realms.mediaGateways()} />

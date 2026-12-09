@@ -9,9 +9,32 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.20 (10 December 2026)
+
+### Changed
+
+- Token pages ask for the art as soon as they open: our engines are all SVG engines, so the page no longer waits for the
+  engine record first. While the art loads, the frame says "Drawing the artwork from on-chain inputs…".
+
+### Tests
+
+- Mutation testing: `scripts/mutants.py` breaks each of 51 security checks once (commit–reveal, salt and seed, fee,
+  royalty and engine-fee split, mint and market checks, listing deposit, admin timelock and pause budget, SVG
+  allowlist) and requires a failing Gno test for every break; 51/51 are caught on gno v1.8.0. It runs in CI
+  (`.github/workflows/mutants.yml`) on every change to `realms/` and weekly.
+- `r/core/zz_rejects_test.gno`: the calls core rejects, with their exact messages, in one file; a beacon reveal from
+  another address holding the right secret, and white-box tests for two guards no public call path reaches.
+- `scripts/gno-test.sh`: `SKIP_LINT=1` runs the tests only.
+
 ### CI
 
 - The Gno test workflow also runs daily, so its badge always reflects the current `main`.
+
+### Docs
+
+- README: "How Sinopia drops work" (the drop flow, the showcase reserve, the admin multisig and its members, what comes
+  next), "What the chain rejects", mutation testing, and the Security section after the tests. Gno test counts: 109
+  test files and 157 filetests, including 5 spike prototypes.
 
 ## Site 0.9.19 (9 December 2026)
 

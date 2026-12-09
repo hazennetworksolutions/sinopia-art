@@ -189,6 +189,9 @@ function useEngineKind(c: Collection | undefined, enabled: boolean): "svg" | "me
   const v4 = CORE_API >= 4;
   const record = useEngine(enabled && v4 ? c?.engineID : undefined);
   if (!v4 || !enabled || !c) return "svg";
+  // Our bundled engines are all SVG engines: no need to wait for the record
+  // (which still loads for the trust check) before asking for the art.
+  if (isBundledEngine(c.engineID)) return "svg";
   if (record.data) return record.data.manifest.kind === "media" ? "media" : "svg";
   return record.isError ? "svg" : "pending";
 }

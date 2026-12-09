@@ -1,0 +1,58 @@
+name: Mutation tests
+
+# scripts/mutants.py breaks each security check of the realms once (commit-reveal, salt and seed, fee,
+# royalty and engine-fee split, mint and market checks, listing deposit, admin timelock and pause budget,
+# SVG allowlist) and requires a failing Gno test for every break. Against gno v1.8.0, the version Onyx runs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'realms/**'
+      - 'scripts/mutants.py'
+      - 'scripts/gno-test.sh'
+      - '.github/workflows/mutants.yml'
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutants-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # gnolang/gno tag v1.8.0 (same commit as v1.8.0-rc.1)
+  GNO_REF: fc79041f4cd1a7b3ed4b316dc5ac14162eb78730
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: ${{ env.GNO_REF }}
+          path: gno-src
+
+      - uses: actions/setup-go@v5
+        id: go
+        with:
+          go-version-file: gno-src/go.mod
+          cache-dependency-path: gno-src/go.sum
+
+      - name: Cache gno binary
+        uses: actions/cache@v4
+        with:
+          path: gno-src/build/gno
+          key: gno-bin-${{ runner.os }}-${{ runner.arch }}-${{ env.GNO_REF }}-go${{ steps.go.outputs.go-version }}
+
+      - name: Build gno
+        run: '[ -x gno-src/build/gno ] || (cd gno-src && go build -o build/gno ./gnovm/cmd/gno)'
+
+      - name: Mutants
+        run: python3 scripts/mutants.py "$GITHUB_WORKSPACE/gno-src" | tee -a "$GITHUB_STEP_SUMMARY"
