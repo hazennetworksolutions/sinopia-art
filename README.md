@@ -10,6 +10,9 @@
 
 Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 
+**Live drop: [Ebru · First Edition](https://sinopia.land/mint/?c=15)**, 64 sheets of marbled paper, free mint on Onyx,
+10 Dec 15:00 UTC → 13 Dec 15:00 UTC, then the reveal.
+
 - **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload
   hand-drawn work into a sealed on-chain store.
 - **Collectors:** recompute any token's image from the chain, byte for byte, from any node, without trusting this site.
@@ -34,6 +37,7 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 | 9 | Cinar · Study (Çınar) | `cinar` | 10 / 10 | [site](https://sinopia.land/collection/?c=9) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/9) |
 | 11 | Ebru · Study | `ebru` | 10 / 10 | [site](https://sinopia.land/collection/?c=11) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11) |
 | 12 | Sinopia Upload · Study | `upload` | 4 / 4 | [site](https://sinopia.land/collection/?c=12) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/12) |
+| 15 | Ebru · First Edition (public drop, 10–13 Dec) | `ebru` | sale open 10 Dec | [mint](https://sinopia.land/mint/?c=15) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/15) |
 
 Collections 1, 2, 5, 7, 8 and 10 are rehearsal runs (probes, E2E, mint-10, open and badge modes) and 13–14 are a
 tester's Genesis runs; Explore lists them behind "Show platform test collections", and every page stays open by link.
@@ -79,7 +83,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Packages on chain | 37 (`p/` and `r/` under `…/sinopia4/…`) | gnoweb namespace listing `/u/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` |
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 14 platform engines, registered and reviewed (13 generative + 1 upload engine)[^engines] | Studio; `core.Engines` |
-| Use on chain | 14 collections, 114 tokens minted (read at height 1,717,049, 8 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies | `core.CollectionCount()`, `core.Collections(0, 100)` |
+| Use on chain | 14 collections, 114 tokens minted (read at height 1,717,049, 8 Dec 2026); collections 1–12 are Sinopia drops, 3, 4, 6, 9, 11 and 12 the engine studies; collection 15 (Ebru · First Edition) is the first public drop | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig, ~48 h timelock on every op, bounded pause | `core.Admin()`, `PendingOps` |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
 | Tests | 1,206 frontend tests (69 files); 108 Gno `_test.gno` files + 157 filetests, 124 of them with pinned gas | [Tests & rehearsals](#tests--rehearsals) |

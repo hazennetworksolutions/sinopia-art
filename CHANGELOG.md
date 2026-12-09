@@ -9,6 +9,20 @@ commits in this repository.
 
 ## Unreleased
 
+## Site 0.9.18 (9 December 2026)
+
+### Added
+
+- Collection 15, **Ebru · First Edition**, carries the "Sinopia drop" label: 64 sheets of marbled paper on the Ebru
+  engine, free mint, up to three per wallet, sale from height 1,759,450 to 1,826,910 (10 Dec 15:00 UTC to 13 Dec
+  15:00 UTC). Created at height 1,735,935 (`GpYuSjCMQfDUrdd2JXU9wHt+gsQmaOtObhAJe3kSCWY=`), launched at 1,735,937
+  (`j8thSml0nM/P+g1hjTUvEdNxebgl0j0kllAm6+ZrtWg=`); tokens 1–4 reserved for the showcase at 1,735,947
+  (`9nVQUfMc/Fk1G6ULB9qmf0XBHi8WsiuPIImMb10Hd4g=`).
+
+### Docs
+
+- README: the live drop under the top links and in the list of collections.
+
 ## Site 0.9.17 (8 December 2026)
 
 ### Changed
