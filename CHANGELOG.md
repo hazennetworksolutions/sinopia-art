@@ -11,6 +11,9 @@ commits in this repository.
 
 ### Mainnet
 
+- Deploy: one tag deploys two sites, testnet.sinopia.land (Onyx) and sinopia.land (Gno.land mainnet); the mainnet
+  site turns on with `deploy/site/mainnet.live`. The release script takes the site as an optional argument (testnet by
+  default).
 - `deploy/chains/gnoland-1.json`: the Gno.land mainnet profile, namespace `nym-sinopia000`. Every engine ships its latest
   version under its plain name (Kilim, Strata, Rubrica, Cantiere, Giornate, Sima, Ebru, Cinar, Pafta, Katman, Genesis,
   Upload).

@@ -2,25 +2,28 @@
 # sinopia-release - Sinopia statik site yayini (sunucu tarafi)
 # Kurulum: install -o root -g root -m 755 sinopia-release.sh /usr/local/sbin/sinopia-release
 # Cagri: yalniz /usr/local/sbin/sinopia-deploy-gate uzerinden:
-#   sinopia-release <REL> <RUN_ID> <mock|live>
+#   sinopia-release <REL> <RUN_ID> <mock|live> [testnet|mainnet]
+#   (site: testnet = testnet.sinopia.land, /var/www/sinopia (varsayilan); mainnet = sinopia.land, /var/www/sinopia-mainnet)
 # Akis: payload kapilari -> releases/<REL> -> CSP snippet (yeni + onceki hash) + nginx -t
 #       -> atomik symlink + nginx reload -> dogrulama -> basarisizsa geri al + yeniden dogrula -> budama
 set -euo pipefail
 umask 022
 export LC_ALL=C
 
-REL="${1:-}"; RUN_ID="${2:-}"; MODE="${3:-}"
+REL="${1:-}"; RUN_ID="${2:-}"; MODE="${3:-}"; SITE="${4:-testnet}"
 [[ "$REL" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?|manual-[0-9]+-[0-9a-f]{7})$ ]] || { echo "HATA: REL gecersiz"; exit 2; }
 [[ "$RUN_ID" =~ ^[0-9]{1,20}$ ]] || { echo "HATA: RUN_ID gecersiz"; exit 2; }
 [[ "$MODE" == mock || "$MODE" == live ]] || { echo "HATA: MODE mock|live olmali"; exit 2; }
 
-SITE_HOST=testnet.sinopia.land
-BASE=/var/www/sinopia
+case "$SITE" in
+  testnet) SITE_HOST=testnet.sinopia.land; BASE=/var/www/sinopia; SNIP=/etc/nginx/snippets/sinopia-csp.conf ;;
+  mainnet) SITE_HOST=sinopia.land; BASE=/var/www/sinopia-mainnet; SNIP=/etc/nginx/snippets/sinopia-mainnet-csp.conf ;;
+  *) echo "HATA: SITE testnet|mainnet olmali"; exit 2 ;;
+esac
 RELEASES=$BASE/releases
 LIVE=$BASE/current
-INCOMING=$BASE/incoming/run-$RUN_ID
-SNIP=/etc/nginx/snippets/sinopia-csp.conf
-SNIP_PREV=/root/nginx-backups/sinopia/sinopia-csp.conf.prev
+INCOMING=/var/www/sinopia/incoming/run-$RUN_ID   # rsync her iki site icin ayni kapidan gelir
+SNIP_PREV=/root/nginx-backups/sinopia/$(basename "$SNIP").prev
 KEEP=3
 MIN_FILES=50
 BANNER='Preview data.'
@@ -201,6 +204,6 @@ while read -r d; do
   [ "$d" != "$CUR" ] || continue
   echo "eski surum siliniyor: $d"; rm -rf -- "${RELEASES:?}/$d"
 done
-find "$BASE/incoming" -mindepth 1 -maxdepth 1 -name 'run-*' -mmin +120 -exec rm -rf -- {} + 2>/dev/null || true
+find /var/www/sinopia/incoming -mindepth 1 -maxdepth 1 -name 'run-*' -mmin +120 -exec rm -rf -- {} + 2>/dev/null || true
 echo '--- surumler ---'; ls -1dt -- */ | sed 's#/$##'
 echo "DEPLOY OK: $REL ($MODE)"
