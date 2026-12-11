@@ -108,7 +108,7 @@ function adena(): AdenaApi {
 
 export class AdenaTimeoutError extends WalletError {
   constructor(step: string) {
-    super("timeout", `Adena did not respond while ${step}. It may be locked or its window may be hidden — open it from the toolbar and try again.`);
+    super("timeout", `Adena did not respond while ${step}. It may be locked or its window or side panel may be closed — open it from the toolbar and try again.`);
   }
 }
 
@@ -139,7 +139,7 @@ export function walletErrorFrom(res: Pick<AdenaResponse, "code" | "type" | "mess
     case ADENA_CODE.NOT_CONNECTED:
       return pick("not-connected", "This site is not connected to Adena yet. Connect and try again — nothing was signed.");
     case ADENA_CODE.UNRESOLVED_TRANSACTION_EXISTS:
-      return pick("pending-popup", "Adena already has a request open. Approve or reject it in the Adena window first — nothing new was signed.");
+      return pick("pending-popup", "Adena already has a request open. Approve or reject it in Adena first — nothing new was signed.");
     case ADENA_CODE.INVALID_FORMAT:
     case ADENA_CODE.UNSUPPORTED_TYPE:
       return pick("invalid-request", "Adena refused the request format, so nothing was signed. Please report this.");

@@ -17,6 +17,11 @@ commits in this repository.
 - README and `docs/architecture.md` brought in line with the current state: 15 collections and 118 tokens on chain (height
   1,743,433), Ebru · First Edition's 4 reserved sheets, drand planned for upcoming drops, a link to the seed format.
 
+## Site 0.9.21 (11 December 2026)
+
+- Wallet messages name Adena itself instead of "the Adena window", so they read right whether Adena opens a popup or
+  its side panel (the default since Adena 1.24.0).
+
 ## Site 0.9.20 (10 December 2026)
 
 ### Changed

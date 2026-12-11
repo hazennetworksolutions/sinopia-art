@@ -10,7 +10,7 @@ type Tx = ReturnType<typeof useTx>;
 const STEP_TEXT: Record<string, string> = {
   connecting: "Waiting for your wallet…",
   preparing: "Checking the chain, fees and your balance…",
-  "awaiting-signature": "Approve the transaction in the Adena window…",
+  "awaiting-signature": "Approve the transaction in Adena…",
   confirming: "Broadcast. Waiting for the block…",
 };
 

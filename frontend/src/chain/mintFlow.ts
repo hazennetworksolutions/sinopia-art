@@ -158,7 +158,7 @@ export function mintSteps(s: TxState, tokensReady: boolean): MintStep[] {
     }));
   switch (s.phase) {
     case "awaiting-signature":
-      return at(0, "active", "The Adena window shows the same realm, function and amounts as the summary.");
+      return at(0, "active", "Adena shows the same realm, function and amounts as the summary.");
     case "confirming":
       return at(2, "active", "Usually one or two blocks (a few seconds).");
     case "confirmed": {
@@ -202,7 +202,7 @@ export function retryAdvice(code: FailureCode | undefined): { safe: boolean; nex
     case "account-changed":
       return { safe: true, next: "Adena switched accounts. Start again with the account you want to mint with." };
     case "pending-popup":
-      return { safe: false, next: "Adena already has a request open. Finish or reject it in the Adena window first." };
+      return { safe: false, next: "Adena already has a request open. Finish or reject it in Adena first." };
     case "network":
       return { safe: true, next: "The network did not answer. Try again in a moment." };
     case "not-installed":
