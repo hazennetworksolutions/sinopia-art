@@ -178,3 +178,19 @@ export const ENGINE_TWINS: Record<string, EngineTwin> = {
     tokenArt: "chain",
   },
 };
+
+/** The twin with each replacement applied once to its SVG, in order (the deploy's in-art edits). */
+export function aliasTwin(src: EngineTwin, replace: readonly (readonly [string, string])[]): EngineTwin {
+  if (replace.length === 0) return src;
+  return {
+    ...src,
+    render: (seed, params, tokenId) => replace.reduce((svg, [from, to]) => svg.replace(from, () => to), src.render(seed, params, tokenId)),
+  };
+}
+
+// Profile engineAliases (mainnet): an adapter name served by another twin.
+for (const [name, alias] of Object.entries(chain.engineAliases)) {
+  const src = ENGINE_TWINS[platformEngineId(alias.twin)];
+  if (!src) throw new Error(`engineAliases.${name}: no bundled engine ${alias.twin}`);
+  ENGINE_TWINS[platformEngineId(name)] = aliasTwin(src, alias.replace);
+}

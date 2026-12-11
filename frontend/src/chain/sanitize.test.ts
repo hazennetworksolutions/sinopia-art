@@ -171,5 +171,5 @@ describe("render budget (expansion bombs)", () => {
     }
     expect(maxNodes).toBeLessThan(MAX_RENDER_NODES / 4);
     expect(maxDepth).toBeLessThan(MAX_USE_DEPTH / 2);
-  });
+  }, 30_000); // renders every engine's samples; slower machines need more than the 5 s default
 });

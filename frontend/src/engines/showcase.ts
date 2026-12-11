@@ -1,3 +1,5 @@
+import { chain } from "@/config/chain";
+
 /**
  * Curated seeds for the home page: the most striking outputs of each platform
  * engine, the same pieces as the Sinopia intro video (seed = sha256("hazen-intro|<engine>|<i>"),
@@ -56,5 +58,6 @@ export const SHOWCASE_SEEDS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-/** The engine's showcase seeds by adapter name; empty when none were picked. */
-export const showcaseSeeds = (name: string): readonly string[] => SHOWCASE_SEEDS[name] ?? [];
+/** The engine's showcase seeds by adapter name; empty when none were picked. A profile alias (mainnet) uses its twin's seeds. */
+export const showcaseSeeds = (name: string): readonly string[] =>
+  SHOWCASE_SEEDS[chain.engineAliases[name]?.twin ?? name] ?? [];

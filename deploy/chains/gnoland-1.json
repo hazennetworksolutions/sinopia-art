@@ -1,5 +1,5 @@
 {
-  "_about": "Draft mainnet frontend profile, not live: the namespace is still a placeholder (`todo-namespace`) and must be replaced before use.",
+  "_about": "Frontend profile of Sinopia on Gno.land mainnet (gnoland-1), namespace nym-sinopia000 (2026-12-11, hackathon deploy). Paths = deploy/realms/gnoland-1.json. Every engine ships its latest version under its plain name; engineAliases maps those names to this site's bundled copies and applies the deploy's in-art edits byte for byte. Extra keys (set, coreVersion, safePkg) are ignored by the zod schema.",
   "chainId": "gnoland-1",
   "label": "Gno.land",
   "rpc": [
@@ -7,28 +7,29 @@
     "https://gnoland-mainnet-rpc.hazennetworksolutions.com"
   ],
   "indexer": [
-    "https://gnoland-mainnet-indexer.hazennetworksolutions.com/graphql/query",
-    "https://indexer.gno.land/graphql/query"
+    "https://indexer.gno.land/graphql/query",
+    "https://gnoland-mainnet-indexer.hazennetworksolutions.com/graphql/query"
   ],
   "gnoweb": "https://gno.land",
-  "namespace": "gno.land/r/todo-namespace/sinopia",
-  "pkgNamespace": "gno.land/p/todo-namespace/sinopia",
+  "namespace": "gno.land/r/nym-sinopia000/sinopia",
+  "pkgNamespace": "gno.land/p/nym-sinopia000/sinopia",
   "realms": {
-    "core": "gno.land/r/todo-namespace/sinopia/core",
-    "mint": "gno.land/r/todo-namespace/sinopia/mint/v1",
-    "market": "gno.land/r/todo-namespace/sinopia/market/v1",
-    "reader": "gno.land/r/todo-namespace/sinopia/reader",
-    "gallery": "gno.land/r/todo-namespace/sinopia/gallery",
-    "assets": "gno.land/r/todo-namespace/sinopia/assets/v1",
-    "upload": "gno.land/r/todo-namespace/sinopia/engines/upload"
+    "core": "gno.land/r/nym-sinopia000/sinopia/core",
+    "mint": "gno.land/r/nym-sinopia000/sinopia/mint/v1",
+    "market": "gno.land/r/nym-sinopia000/sinopia/market/v1",
+    "reader": "gno.land/r/nym-sinopia000/sinopia/reader",
+    "gallery": "gno.land/r/nym-sinopia000/sinopia/gallery",
+    "assets": "gno.land/r/nym-sinopia000/sinopia/assets/v1",
+    "upload": "gno.land/r/nym-sinopia000/sinopia/engines/upload"
   },
+  "avgBlockMs": 3517,
   "gasPrice": "1ugnot/1000gas",
   "provenanceDomain": "art",
   "listingDepositUgnot": 407700,
   "listingDepositMaxUgnot": 5000000,
-  "uploadEngine": "gno.land/r/todo-namespace/sinopia/engines/upload",
-  "mediaPkg": "gno.land/p/todo-namespace/sinopia/media/v2",
-  "uploadsDeployed": false,
+  "uploadEngine": "gno.land/r/nym-sinopia000/sinopia/engines/upload",
+  "mediaPkg": "gno.land/p/nym-sinopia000/sinopia/media/v2",
+  "uploadsDeployed": true,
   "ipfsGateways": [
     {
       "url": "https://ipfs.io",
@@ -54,5 +55,55 @@
   "storagePriceUgnot": 100,
   "set": "mainnet",
   "coreVersion": "sinopia-core/4",
-  "safePkg": "gno.land/p/todo-namespace/sinopia/safe/v2"
+  "safePkg": "gno.land/p/nym-sinopia000/sinopia/safe/v2",
+  "heroEngines": [
+    "sima",
+    "kilim",
+    "ebru",
+    "giornate",
+    "strata",
+    "rubrica",
+    "cantiere",
+    "pafta",
+    "katman"
+  ],
+  "testCollections": [],
+  "operatorDrops": [],
+  "engineAliases": {
+    "kilim": {
+      "twin": "kilimv2",
+      "replace": [
+        [
+          "<title>Kilim, Niyet: ",
+          "<title>Kilim: "
+        ]
+      ]
+    },
+    "strata": {
+      "twin": "stratav2",
+      "replace": [
+        [
+          "text-anchor=\"end\" fill=\"#8a7d70\">Derin Zaman</text>",
+          "text-anchor=\"end\" fill=\"#8a7d70\">Strata</text>"
+        ]
+      ]
+    },
+    "rubrica": {
+      "twin": "rubricav2",
+      "replace": []
+    },
+    "cantiere": {
+      "twin": "cantierev2",
+      "replace": [
+        [
+          "<title>Cantiere · Kasaba Dili</title>",
+          "<title>Cantiere</title>"
+        ]
+      ]
+    },
+    "giornate": {
+      "twin": "giornatev2",
+      "replace": []
+    }
+  }
 }

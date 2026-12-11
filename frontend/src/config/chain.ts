@@ -1,4 +1,5 @@
 import { z } from "zod";
+import gnoland1 from "../../../deploy/chains/gnoland-1.json";
 import onyx1 from "../../../deploy/chains/onyx-1.json";
 import onyx1Sinopia4 from "../../../deploy/chains/onyx-1.sinopia4.json";
 
@@ -15,6 +16,7 @@ import onyx1Sinopia4 from "../../../deploy/chains/onyx-1.sinopia4.json";
  * (falls back to NEXT_PUBLIC_CHAIN_ID, then "onyx-1").
  */
 export const PROFILES: Record<string, unknown> = {
+  "gnoland-1": gnoland1,
   "onyx-1": onyx1,
   "onyx-1.sinopia4": onyx1Sinopia4,
 };
@@ -88,6 +90,19 @@ export const ChainProfileSchema = z.object({
   // the grid. Each needs a bundled TypeScript copy (first frame, fallback);
   // the chain's RenderWith replaces it.
   heroEngines: z.array(z.string().regex(/^[a-z0-9]+$/)).min(1).default(["genesis"]),
+  // Mainnet ships each engine's latest version under its plain name: an
+  // adapter name served by another bundled copy, with the exact string
+  // replacements the mainnet deploy applied to that engine's SVG output, e.g.
+  // {"kilim": {"twin": "kilimv2", "replace": [["<title>Kilim, Niyet: ", "<title>Kilim: "]]}}.
+  engineAliases: z
+    .record(
+      z.string().regex(/^[a-z0-9]+$/),
+      z.object({
+        twin: z.string().regex(/^[a-z0-9]+$/),
+        replace: z.array(z.tuple([z.string().min(1), z.string()])).default([]),
+      }),
+    )
+    .default({}),
   // Ordered IPFS gateways (§12.2/§12.3). "path": https://host/ipfs/<cid>;
   // "subdomain": https://<cid>.ipfs.host/ (dweb.link, w3s.link redirect path
   // requests there). trustless: raw blocks only (?format=raw), so UnixFS

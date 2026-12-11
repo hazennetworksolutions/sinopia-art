@@ -9,6 +9,15 @@ commits in this repository.
 
 ## Unreleased
 
+### Mainnet
+
+- `deploy/chains/gnoland-1.json`: the Gno.land mainnet profile, namespace `nym-sinopia000`. Every engine ships its latest
+  version under its plain name (Kilim, Strata, Rubrica, Cantiere, Giornate, Sima, Ebru, Cinar, Pafta, Katman, Genesis,
+  Upload).
+- Frontend: profile `engineAliases` maps a plain engine name to this site's bundled copy and applies the same in-art
+  edits as the mainnet engine, byte for byte; a test checks each aliased copy against the mainnet fingerprint.
+- Test: the render-budget sample test gets a 30 s timeout for slower machines.
+
 ### CI
 
 - Gno tests and mutation tests run on gno v1.8.1, the version Gno.land mainnet runs (was v1.8.0). All 61 package
