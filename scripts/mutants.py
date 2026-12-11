@@ -11,7 +11,7 @@ Usage:
   python3 scripts/mutants.py <gno-source-dir> M06 M14    # selected mutants
   python3 scripts/mutants.py --list                       # the mutants, no run
 
-Target gno v1.8.0 (commit fc79041), as in scripts/gno-test.sh. Exit status 1 if a mutant survived.
+Target gno v1.8.1 (commit 296f29a), as in scripts/gno-test.sh. Exit status 1 if a mutant survived.
 """
 import os
 import shutil

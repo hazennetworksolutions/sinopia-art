@@ -22,7 +22,7 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 
 | Criterion | What to look at | Where |
 |---|---|---|
-| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.0; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
+| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.1, the version mainnet runs; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
 | User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 13 generative engines, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
 | Docs & demo | demo video, one-page architecture, byte-level [seed format](docs/seed-format.md) checked against a live token, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
@@ -122,7 +122,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 **Verified**
 - On-chain deployment: 37 packages live on `onyx-1`, the deploy tool's read-only check passed; key transactions below.
 - On-chain rehearsals R1–R6 on 27 Nov 2026 (squatting refused, full sale and trade cycle, upload, beacon-only path, pause budget).
-- 51/51 mutants of the security checks, every one caught by a test; 1,206 frontend tests and the Gno suite (109 `_test.gno` files, 157 filetests) green on gno v1.8.0.
+- 51/51 mutants of the security checks, every one caught by a test; 1,206 frontend tests and the Gno suite (109 `_test.gno` files, 157 filetests) green on gno v1.8.1, the version mainnet runs.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, plus 10/10 tokens per engine on chain for
   Kilim · Niyet, Giornate II, Sima, Çınar and Ebru.
 
@@ -275,7 +275,7 @@ reveal.
 
 ## What the chain rejects
 
-Every rejection below is a reproducible test that runs in CI on gno v1.8.0, with the exact message core gives.
+Every rejection below is a reproducible test that runs in CI on gno v1.8.1, with the exact message core gives.
 
 | Attempt | Result | Test |
 |---|---|---|
@@ -332,12 +332,12 @@ check: https://sinopia.land/studio/write/
 ## Tests & rehearsals
 
 **Realm tests** (Gno): 61 package directories, 109 `_test.gno` files and 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155); 124 files pin gas with
-`// Gas:` goldens, so a cost regression fails the build. Target **gno v1.8.0** (commit `fc79041`, the same commit as
-the v1.8.0-rc.1 tag Onyx runs). All 61 directories are green on gno v1.8.0 in CI (`.github/workflows/gno.yml`), run on
+`// Gas:` goldens, so a cost regression fails the build. Target **gno v1.8.1** (commit `296f29a`, the version Gno.land
+mainnet runs). All 61 directories are green on gno v1.8.1 in CI (`.github/workflows/gno.yml`), run on
 every change to `realms/` and daily.
 
 ```sh
-git clone --branch v1.8.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
+git clone --branch v1.8.1 --depth 1 https://github.com/gnolang/gno ~/src/gno
 bash scripts/gno-test.sh ~/src/gno                                   # every package: lint + test (takes a while)
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
@@ -372,7 +372,7 @@ identical to the TypeScript twin 10/10.
 [`scripts/mutants.py`](scripts/mutants.py) breaks each security check of the realms once and requires a failing Gno
 test for every break: commit–reveal (14), salt and seed derivation (6), fee, royalty and engine-fee split (8), mint
 checks (6), market and listing deposit (6), admin timelock and pause budget (5), SVG allowlist (6). Result on gno
-v1.8.0: **51/51 mutants caught**. It runs in CI ([`mutants.yml`](.github/workflows/mutants.yml)) on every change to
+v1.8.1: **51/51 mutants caught**. It runs in CI ([`mutants.yml`](.github/workflows/mutants.yml)) on every change to
 `realms/` and weekly.
 
 ```sh

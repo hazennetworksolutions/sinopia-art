@@ -1,7 +1,7 @@
 name: Gno tests
 
-# `gno lint` + `gno test` for every package dir under realms/ (scripts/gno-test.sh), against gno v1.8.0,
-# the version Onyx runs (gas goldens are pinned on it). The suite is split into package groups that run
+# `gno lint` + `gno test` for every package dir under realms/ (scripts/gno-test.sh), against gno v1.8.1,
+# the version Gno.land mainnet runs (gas goldens are pinned on it). The suite is split into package groups that run
 # in parallel; together the groups cover every dir with a gnomod.toml. No deploy, no secrets.
 on:
   push:
@@ -28,8 +28,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # gnolang/gno tag v1.8.0 (same commit as v1.8.0-rc.1)
-  GNO_REF: fc79041f4cd1a7b3ed4b316dc5ac14162eb78730
+  # gnolang/gno tag v1.8.1 (the version Gno.land mainnet runs)
+  GNO_REF: 296f29ac3a70e2110bdc84c0975aa43625b31132
 
 jobs:
   gno:

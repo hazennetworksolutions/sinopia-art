@@ -2,7 +2,7 @@ name: Mutation tests
 
 # scripts/mutants.py breaks each security check of the realms once (commit-reveal, salt and seed, fee,
 # royalty and engine-fee split, mint and market checks, listing deposit, admin timelock and pause budget,
-# SVG allowlist) and requires a failing Gno test for every break. Against gno v1.8.0, the version Onyx runs.
+# SVG allowlist) and requires a failing Gno test for every break. Against gno v1.8.1, the version Gno.land mainnet runs.
 on:
   push:
     branches: [main]
@@ -23,8 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # gnolang/gno tag v1.8.0 (same commit as v1.8.0-rc.1)
-  GNO_REF: fc79041f4cd1a7b3ed4b316dc5ac14162eb78730
+  # gnolang/gno tag v1.8.1 (the version Gno.land mainnet runs)
+  GNO_REF: 296f29ac3a70e2110bdc84c0975aa43625b31132
 
 jobs:
   mutants:

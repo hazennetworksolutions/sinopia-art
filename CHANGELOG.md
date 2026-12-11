@@ -9,6 +9,11 @@ commits in this repository.
 
 ## Unreleased
 
+### CI
+
+- Gno tests and mutation tests run on gno v1.8.1, the version Gno.land mainnet runs (was v1.8.0). All 61 package
+  directories pass on v1.8.1, gas goldens unchanged.
+
 ### Docs
 
 - `docs/seed-format.md`: commitments, mint entropy, salt and token seed byte for byte, with a worked example read from
