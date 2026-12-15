@@ -7,6 +7,13 @@ Everything under **Before the open-source release** summarises that private hist
 release day: the site went from 0.2.0 to 0.9.12 and the on-chain core from v1 to v4. Everything above it follows the
 commits in this repository.
 
+## Site 0.9.25 (15 December 2026)
+
+- Search: each site names its own origin. sinopia.land (mainnet) carries its own canonical links, Open Graph URLs,
+  sitemap and robots.txt; testnet.sinopia.land stays reachable and leaves search results to the mainnet site
+  (`noindex`, empty sitemap). Chain profiles gain `siteUrl` and `searchIndex`; robots.txt is generated per build.
+- `security.txt` lists both sites as canonical locations.
+
 ## Site 0.9.24 (15 December 2026)
 
 - Mainnet: collection 1, **Ebru · Mainnet Edition**, is marked as a Sinopia drop. It has 64 sheets of marbled paper:

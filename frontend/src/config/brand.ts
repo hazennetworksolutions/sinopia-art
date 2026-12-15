@@ -1,3 +1,5 @@
+import { chain } from "./chain";
+
 /**
  * The product name. Every
  * user-visible mention of it reads from here, so a rename is a one-line change.
@@ -9,8 +11,8 @@
 export const BRAND = {
   name: "Sinopia",
   tagline: "Generative art, computed on Gno.land",
-  /** Canonical origin: absolute URLs in link previews (Open Graph). */
-  siteUrl: "https://testnet.sinopia.land",
+  /** Canonical origin: absolute URLs in link previews (Open Graph); from the chain profile. */
+  siteUrl: chain.siteUrl.replace(/\/+$/, ""),
   description:
     "Artists publish generative engines as code. Collectors mint through a commit–reveal launch and can recompute every artwork from the chain.",
 } as const;

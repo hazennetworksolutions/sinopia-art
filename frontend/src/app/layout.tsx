@@ -7,6 +7,7 @@ import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BRAND } from "@/config/brand";
+import { chain } from "@/config/chain";
 import { siteJsonLd } from "@/config/seo";
 import "./globals.css";
 
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
   title: { default: `${BRAND.name} — ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
   description: BRAND.description,
   metadataBase: new URL(BRAND.siteUrl),
+  // a test network's site (profile searchIndex false) stays out of search results
+  ...(chain.searchIndex ? {} : { robots: { index: false, follow: true } }),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

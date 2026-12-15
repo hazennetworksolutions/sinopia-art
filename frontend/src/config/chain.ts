@@ -65,6 +65,13 @@ export const ChainProfileSchema = z.object({
   // pinned deposit return only within 0..this (admin op listing.deposit is
   // capped on chain at the same value).
   listingDepositMaxUgnot: z.number().int().nonnegative().default(5_000_000),
+  // --- site ---------------------------------------------------------------------
+  // Canonical origin of the site this profile is built for: canonical links, Open
+  // Graph, sitemap and robots.txt. Mainnet = https://sinopia.land, Onyx = testnet.
+  siteUrl: z.string().url().default("https://testnet.sinopia.land"),
+  // false: every page carries noindex and the sitemap is empty (a test network's
+  // site stays reachable but leaves search results to the mainnet site).
+  searchIndex: z.boolean().default(true),
   // --- uploaded collections -------------------------------------------------
   // Engine id of the platform upload adapter: the only engine trusted for
   // upload views and storage badges (§9). Collections of any other engine are

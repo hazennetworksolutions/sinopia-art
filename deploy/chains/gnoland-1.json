@@ -68,6 +68,8 @@
     "katman"
   ],
   "testCollections": [],
+  "siteUrl": "https://sinopia.land",
+  "searchIndex": true,
   "operatorDrops": ["1"],
   "engineAliases": {
     "kilim": {

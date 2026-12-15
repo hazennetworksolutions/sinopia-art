@@ -4,6 +4,7 @@ import uploads from "../../../deploy/chains/onyx-1.uploads.json";
 import uploadsNewPaths from "../../../deploy/chains/onyx-1.uploads.reader2.json";
 import sinopia3 from "../../../deploy/chains/onyx-1.sinopia3.json";
 import sinopia4 from "../../../deploy/chains/onyx-1.sinopia4.json";
+import mainnet from "../../../deploy/chains/gnoland-1.json";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { chain, ChainProfileSchema, parseProfile, PROFILE_ID, PROFILES } from "./chain";
@@ -85,5 +86,13 @@ describe("core generation per profile (chain/coreApi.ts seam)", () => {
   it("refuses a core version this site does not speak", () => {
     expect(() => parseProfile({ ...sinopia4, coreVersion: "sinopia-core/5" })).toThrow(/Unsupported coreVersion/);
     expect(() => parseProfile({ ...sinopia4, coreVersion: "core/4" })).toThrow();
+  });
+  it("each site profile names its own origin; only mainnet is indexed", () => {
+    expect(parseProfile(mainnet).siteUrl).toBe("https://sinopia.land");
+    expect(parseProfile(mainnet).searchIndex).toBe(true);
+    expect(parseProfile(sinopia4).siteUrl).toBe("https://testnet.sinopia.land");
+    expect(parseProfile(sinopia4).searchIndex).toBe(false);
+    expect(parseProfile(live).siteUrl).toBe("https://testnet.sinopia.land");
+    expect(() => parseProfile({ ...mainnet, siteUrl: "not a url" })).toThrow();
   });
 });

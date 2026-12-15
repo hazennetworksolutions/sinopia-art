@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { chain } from "./chain";
 import { BRAND } from "./brand";
 
 /**
@@ -89,7 +90,7 @@ export function pageMetadata(page: PageSeo): Metadata {
     ...(page.title ? { title: page.title } : {}),
     description: page.description,
     ...(listed ? { alternates: { canonical: url } } : {}),
-    ...(page.index === false ? { robots: { index: false, follow: true } } : {}),
+    ...(page.index === false || !chain.searchIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       siteName: BRAND.name,
@@ -105,6 +106,7 @@ export function pageMetadata(page: PageSeo): Metadata {
 
 /** Canonical URLs for the sitemap: indexable routes that have a canonical. */
 export function sitemapUrls(): string[] {
+  if (!chain.searchIndex) return [];
   return Object.values(PAGES as Record<string, PageSeo>)
     .filter((p) => p.canonical !== false && p.index !== false)
     .map((p) => absoluteUrl(p.path));
