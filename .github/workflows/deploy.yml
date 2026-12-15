@@ -107,7 +107,9 @@ jobs:
         if: ${{ steps.gate.outputs.skip != '1' }}
         env:
           # Unit tests pin their own profiles (sinopia3 suites + core4 suites); the build uses the live one.
+          # Both selectors are cleared: the profile falls back to the chain id, which is gnoland-1 on the mainnet leg.
           NEXT_PUBLIC_PROFILE: ''
+          NEXT_PUBLIC_CHAIN_ID: ''
 
       - name: Build
         if: ${{ steps.gate.outputs.skip != '1' }}

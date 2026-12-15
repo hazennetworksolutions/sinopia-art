@@ -7,6 +7,11 @@ Everything under **Before the open-source release** summarises that private hist
 release day: the site went from 0.2.0 to 0.9.12 and the on-chain core from v1 to v4. Everything above it follows the
 commits in this repository.
 
+## Site 0.9.23 (15 December 2026)
+
+- Deploy: the unit tests clear the chain id as well as the profile, so the mainnet leg runs them with the same
+  pinned profiles as the testnet leg.
+
 ## Site 0.9.22 (15 December 2026)
 
 ### Mainnet
