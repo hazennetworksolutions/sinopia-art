@@ -7,10 +7,15 @@ Everything under **Before the open-source release** summarises that private hist
 release day: the site went from 0.2.0 to 0.9.12 and the on-chain core from v1 to v4. Everything above it follows the
 commits in this repository.
 
-## Unreleased
+## Site 0.9.22 (15 December 2026)
 
 ### Mainnet
 
+- Sinopia is live on Gno.land mainnet (`gnoland-1`) under `gno.land/r/nym-sinopia000/sinopia/`: the core, mint,
+  market, reader and gallery realms and all 12 engines, each registered and claimed by its author. The core is run by a
+  2-of-3 admin multisig, and its randomness beacon is live.
+- sinopia.land now serves the mainnet site; testnet.sinopia.land keeps serving Onyx. `deploy/site/mainnet.live` turns on
+  the mainnet deploy.
 - Deploy: one tag deploys two sites, testnet.sinopia.land (Onyx) and sinopia.land (Gno.land mainnet); the mainnet
   site turns on with `deploy/site/mainnet.live`. The release script takes the site as an optional argument (testnet by
   default).
