@@ -14,6 +14,11 @@ commits in this repository.
 - README: the mainnet deployment at the top: https://sinopia.land, the core realm, the Ebru · Mainnet Edition drop.
   Every Onyx link now points to testnet.sinopia.land, since sinopia.land serves mainnet.
 
+## Site 0.9.27 (15 December 2026)
+
+- Uploaded artworks are shown whole in their frame. A wide or tall upload was cropped to the square frame; engine
+  art still fills the frame as before.
+
 ## Site 0.9.26 (15 December 2026)
 
 - robots.txt is written by a route with the conventional `User-agent` spelling. 0.9.25's generated file spelled it

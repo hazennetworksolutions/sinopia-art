@@ -153,7 +153,7 @@ export function ChainArt({ uri, label, loading, className = "", check = "chain",
         </>
       ) : safe ? (
         // eslint-disable-next-line @next/next/no-img-element -- data:/own blob: URI, static export
-        <img src={safe.src} alt={label} className={`anim-fade ${safe.raster ? "object-contain!" : ""}`} decoding="async" {...ART_TIMING} />
+        <img src={safe.src} alt={label} className={`anim-fade ${safe.raster || upload ? "object-contain!" : ""}`} decoding="async" {...ART_TIMING} />
       ) : (
         <Rejected label={label} />
       )}
