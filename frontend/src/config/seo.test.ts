@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { robotsTxt } from "@/app/robots.txt/route";
 import sitemap from "@/app/sitemap";
 import { BRAND } from "./brand";
 import { PAGES, type PageSeo, absoluteUrl, pageMetadata, siteJsonLd, sitemapUrls } from "./seo";
@@ -74,5 +75,8 @@ describe("seo", () => {
     const graph = siteJsonLd()["@graph"] as { "@type": string; name: string; url: string }[];
     expect(graph.map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
     for (const n of graph) expect(n).toMatchObject({ name: "Sinopia", url: `${ORIGIN}/` });
+  });
+  it("robots.txt allows crawling and names this site's sitemap", () => {
+    expect(robotsTxt()).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   });
 });
