@@ -68,7 +68,7 @@
     "katman"
   ],
   "testCollections": [],
-  "operatorDrops": [],
+  "operatorDrops": ["1"],
   "engineAliases": {
     "kilim": {
       "twin": "kilimv2",
