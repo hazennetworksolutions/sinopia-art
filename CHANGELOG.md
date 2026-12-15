@@ -7,6 +7,13 @@ Everything under **Before the open-source release** summarises that private hist
 release day: the site went from 0.2.0 to 0.9.12 and the on-chain core from v1 to v4. Everything above it follows the
 commits in this repository.
 
+## Unreleased
+
+### Docs
+
+- README: the mainnet deployment at the top: https://sinopia.land, the core realm, the Ebru · Mainnet Edition drop.
+  Every Onyx link now points to testnet.sinopia.land, since sinopia.land serves mainnet.
+
 ## Site 0.9.26 (15 December 2026)
 
 - robots.txt is written by a route with the conventional `User-agent` spelling. 0.9.25's generated file spelled it

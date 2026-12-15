@@ -6,12 +6,17 @@
 
 **Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
 
-**[▶ Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1) · [Recompute that token from chain](https://sinopia.land/token/?c=11&t=1)**
+**[▶ Demo video (2:30)](https://www.youtube.com/watch?v=8LlzK7kUR9s) · [No-wallet gallery: Ebru · Study #1](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1) · [Recompute that token from chain](https://testnet.sinopia.land/token/?c=11&t=1)**
 
-Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
+**Live on Gno.land mainnet (`gnoland-1`): https://sinopia.land** · realm
+[`gno.land/r/nym-sinopia000/sinopia/core`](https://gno.land/r/nym-sinopia000/sinopia/core) · all 12 engines registered ·
+2-of-3 admin multisig · mainnet randomness beacon live
 
-**Live drop: [Ebru · First Edition](https://sinopia.land/mint/?c=15)**, 64 sheets of marbled paper, free mint on Onyx,
-10 Dec 15:00 UTC → 13 Dec 15:00 UTC, then the reveal.
+**Mainnet drop: [Ebru · Mainnet Edition](https://sinopia.land/mint/)**, 64 sheets of marbled paper, free mint, up to 2 per
+wallet, open now until 17 Dec 18:00 UTC, then the reveal.
+
+Testnet site: https://testnet.sinopia.land · Onyx (`onyx-1`), where the first public drop,
+[Ebru · First Edition](https://testnet.sinopia.land/mint/?c=15), and every collection below live · Apache-2.0
 
 - **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload
   hand-drawn work into a sealed on-chain store.
@@ -22,22 +27,22 @@ Live site: https://sinopia.land · Onyx testnet (`onyx-1`) · Apache-2.0
 
 | Criterion | What to look at | Where |
 |---|---|---|
-| Technical | 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.1, the version mainnet runs; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
+| Technical | **live on Gno.land mainnet**: 32 packages under `nym-sinopia000`, 12 engines registered and claimed, a 2-of-3 admin multisig and the randomness beacon; 37 packages live on `onyx-1`; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,206 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.1, the version mainnet runs; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
 | User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 13 generative engines, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
 | Docs & demo | demo video, one-page architecture, byte-level [seed format](docs/seed-format.md) checked against a live token, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
 
-**Collections on chain** (`core.Collections(0, 100)`):
+**Collections on Onyx** (`core.Collections(0, 100)`):
 
 | cid | Collection | Engine | Minted | Open |
 |---|---|---|---|---|
-| 3 | Kilimv2 · Study (Kilim · Niyet) | `kilimv2` | 10 / 10 | [site](https://sinopia.land/collection/?c=3) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/3) |
-| 4 | Giornatev2 · Study (Giornate II) | `giornatev2` | 10 / 10 | [site](https://sinopia.land/collection/?c=4) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/4) |
-| 6 | Sima · Study | `sima` | 10 / 10 | [site](https://sinopia.land/collection/?c=6) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/6) |
-| 9 | Cinar · Study (Çınar) | `cinar` | 10 / 10 | [site](https://sinopia.land/collection/?c=9) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/9) |
-| 11 | Ebru · Study | `ebru` | 10 / 10 | [site](https://sinopia.land/collection/?c=11) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11) |
-| 12 | Sinopia Upload · Study | `upload` | 4 / 4 | [site](https://sinopia.land/collection/?c=12) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/12) |
-| 15 | Ebru · First Edition (public drop, 10–13 Dec) | `ebru` | 4 / 64 reserved; sale 10–13 Dec | [mint](https://sinopia.land/mint/?c=15) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/15) |
+| 3 | Kilimv2 · Study (Kilim · Niyet) | `kilimv2` | 10 / 10 | [site](https://testnet.sinopia.land/collection/?c=3) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/3) |
+| 4 | Giornatev2 · Study (Giornate II) | `giornatev2` | 10 / 10 | [site](https://testnet.sinopia.land/collection/?c=4) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/4) |
+| 6 | Sima · Study | `sima` | 10 / 10 | [site](https://testnet.sinopia.land/collection/?c=6) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/6) |
+| 9 | Cinar · Study (Çınar) | `cinar` | 10 / 10 | [site](https://testnet.sinopia.land/collection/?c=9) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/9) |
+| 11 | Ebru · Study | `ebru` | 10 / 10 | [site](https://testnet.sinopia.land/collection/?c=11) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11) |
+| 12 | Sinopia Upload · Study | `upload` | 4 / 4 | [site](https://testnet.sinopia.land/collection/?c=12) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/12) |
+| 15 | Ebru · First Edition (public drop, 10–13 Dec) | `ebru` | 4 / 64 reserved; sale 10–13 Dec | [mint](https://testnet.sinopia.land/mint/?c=15) · [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/15) |
 
 Collections 1, 2, 5, 7, 8 and 10 are rehearsal runs (probes, E2E, mint-10, open and badge modes) and 13–14 are a
 tester's Genesis runs; Explore lists them behind "Show platform test collections", and every page stays open by link.
@@ -99,10 +104,10 @@ source ([Fairness & trust model](#fairness--trust-model)).
    https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/gallery:c/11/t/1
    The realm renders the artwork, traits, the "How to verify" recipe and the badge (`2/2`, on-chain check true).
    Collections 1–12 are Sinopia drops ([Fairness & trust model](#fairness--trust-model)).
-2. Open the same token on the site and press **Recompute from chain**: https://sinopia.land/token/?c=11&t=1
+2. Open the same token on the site and press **Recompute from chain**: https://testnet.sinopia.land/token/?c=11&t=1
    Eight checks run in your browser against an independent node: provenance read, creator secret vs. commitment,
    beacon secret vs. commitment, salt, badge, token seed, re-render + artwork hash, engine immutable and claimed.
-3. Open the Studio (https://sinopia.land/studio/), pick an engine, switch to **Chain render** and change a parameter:
+3. Open the Studio (https://testnet.sinopia.land/studio/), pick an engine, switch to **Chain render** and change a parameter:
    the chain renders each sample.
 
 **With a wallet (create, mint, reveal your own collection):**
@@ -327,7 +332,7 @@ Start from the template engine **Orbits (starter)**: `realms/p/art/starter/v1` (
 (adapter), with tests. Guide: [`docs/engines/write-an-engine.md`](docs/engines/write-an-engine.md) (interface; rules core
 enforces: deterministic integer math, draw order, SVG allowlist, size and trait limits, params; gas budgets; tests;
 publishing: reserve your fingerprint, `Register`, `ClaimEngine`, choose a policy). Same guide with an in-browser SVG
-check: https://sinopia.land/studio/write/
+check: https://testnet.sinopia.land/studio/write/
 
 ## Tests & rehearsals
 
@@ -409,7 +414,7 @@ read-only `check`), the same run as R1–R4 on 27 Nov 2026; the site follows wit
 
 | Component | Path |
 |---|---|
-| Site | https://sinopia.land |
+| Site | https://testnet.sinopia.land |
 | gnoweb | https://onyx.testnets.gno.land |
 | core | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/core` |
 | mint | `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/mint/v1` |
