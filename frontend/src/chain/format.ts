@@ -1,5 +1,5 @@
-import { chain } from "@/config/chain";
 import { MAX_UNIT_PRICE_UGNOT } from "./amounts";
+import { blockMs } from "./blockTime";
 
 export const UGNOT_PER_GNOT = 1_000_000;
 
@@ -39,7 +39,7 @@ export function shortHash(h: string, n = 8): string {
 
 /** Rough wall-clock duration for a block count, e.g. "≈ 2 h 15 min". */
 export function blocksToDuration(blocks: number): string {
-  const sec = Math.max(0, Math.round((blocks * chain.avgBlockMs) / 1000));
+  const sec = Math.max(0, Math.round((blocks * blockMs()) / 1000));
   if (sec < 60) return `≈ ${sec} s`;
   const min = Math.round(sec / 60);
   if (min < 60) return `≈ ${min} min`;

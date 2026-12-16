@@ -10,6 +10,7 @@ import { probeStoreIpfs } from "@/chain/ipfsProbe";
 import { hasCore4Reads } from "@/chain/coreApi";
 import { pollDelay } from "@/chain/mintFlow";
 import { ownedCards } from "@/chain/owned";
+import { blockMs, measureBlockMs } from "@/chain/blockTime";
 import { qk } from "./keys";
 
 /**
@@ -29,6 +30,12 @@ export function useHeight() {
     refetchInterval: (q) => pollDelay(4_000, q.state.fetchFailureCount, 60_000),
     staleTime: 3_000,
   });
+}
+
+/** The measured block time (ms); the profile's average until the first measurement. Refreshed every 10 minutes. */
+export function useBlockMs(): number {
+  const q = useQuery({ queryKey: ["blockMs"], queryFn: () => measureBlockMs(), staleTime: 10 * MIN, refetchInterval: 10 * MIN, retry: 1 });
+  return q.data ?? blockMs();
 }
 
 export function useFees() {

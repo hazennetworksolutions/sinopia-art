@@ -12,7 +12,7 @@ import { CopyField } from "../CopyField";
 import { CalendarButton } from "../CalendarButton";
 import { shareUrl } from "../Share";
 import { heightToDate } from "@/chain/ics";
-import { chain } from "@/config/chain";
+import { blockMs } from "@/chain/blockTime";
 
 /** At most this many minted cards are drawn in the panel (MaxMintPerTx is 10). */
 const SHOWN = 4;
@@ -115,8 +115,8 @@ export function MintSuccess({ c, range, height, onDone }: { c: Collection; range
             event={{
               uid: `reveal-${c.id}@sinopia`,
               title: `Reveal of “${c.name}” on Sinopia`,
-              start: heightToDate(next.saleEnds ?? head, head, chain.avgBlockMs),
-              end: heightToDate(next.deadline ?? (next.saleEnds ?? head) + 1_017, head, chain.avgBlockMs),
+              start: heightToDate(next.saleEnds ?? head, head, blockMs()),
+              end: heightToDate(next.deadline ?? (next.saleEnds ?? head) + 1_017, head, blockMs()),
               description: `Your token's art appears when the collection is revealed: after the sale (block ${next.saleEnds ?? "—"}), at the latest by block ${next.deadline ?? "—"}. Times are estimates from block heights.`,
               url: shareUrl(firstToken ?? `/collection/?c=${c.id}`),
               alarmsBefore: [0],

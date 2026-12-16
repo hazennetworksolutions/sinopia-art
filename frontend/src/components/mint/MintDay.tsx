@@ -4,8 +4,7 @@ import Link from "next/link";
 import { formatInt } from "@/chain/format";
 import { formatCountdown, msUntil, saleClock } from "@/chain/mintFlow";
 import type { Collection, Phase } from "@/chain/schemas";
-import { chain } from "@/config/chain";
-import { useHeight, usePhases, useRecentMints } from "@/data/hooks";
+import { useBlockMs, useHeight, usePhases, useRecentMints } from "@/data/hooks";
 import { Address } from "../Address";
 import { useNow } from "../useNow";
 
@@ -16,9 +15,10 @@ import { useNow } from "../useNow";
  */
 export function Countdown({ targetHeight, className = "" }: { targetHeight: number; className?: string }) {
   const { data: head, dataUpdatedAt } = useHeight();
+  const perBlock = useBlockMs();
   const now = useNow();
   if (!head || !now) return <span className={`font-mono ${className}`}>--:--</span>;
-  const ms = msUntil(targetHeight, head, chain.avgBlockMs, now - dataUpdatedAt);
+  const ms = msUntil(targetHeight, head, perBlock, now - dataUpdatedAt);
   return (
     <span className={`font-mono tabular-nums ${className}`} title={`Block ${targetHeight}; ${Math.max(0, targetHeight - head)} blocks from the last one seen`}>
       {formatCountdown(ms)}

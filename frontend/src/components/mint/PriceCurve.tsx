@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { blocksToDuration, formatGnot } from "@/chain/format";
 import { curvePoints, floorHeight, isDutch, phasePrice } from "@/chain/price";
 import type { Phase } from "@/chain/schemas";
-import { chain } from "@/config/chain";
+import { blockMs } from "@/chain/blockTime";
 
 const W = 640;
 const H = 280;
@@ -20,10 +20,10 @@ function offsetLabel(blocks: number): string {
 
 /** Up to five evenly spaced, round-ish time ticks across the phase. */
 function timeTicks(span: number): number[] {
-  const minutes = (span * chain.avgBlockMs) / 60_000;
+  const minutes = (span * blockMs()) / 60_000;
   const steps = [15, 30, 60, 120, 180, 360, 720, 1440];
   const stepMin = steps.find((s) => minutes / s <= 5) ?? 2880;
-  const stepBlocks = Math.max(1, Math.round((stepMin * 60_000) / chain.avgBlockMs));
+  const stepBlocks = Math.max(1, Math.round((stepMin * 60_000) / blockMs()));
   const out: number[] = [];
   for (let b = 0; b <= span; b += stepBlocks) out.push(b);
   return out;
@@ -121,7 +121,7 @@ export function PriceCurve({ phase, head, chainPrice }: { phase: Phase; head: nu
         )}
       </svg>
       <figcaption className="text-xs text-muted">
-        {summary} Times are estimates at ≈ {(chain.avgBlockMs / 1000).toFixed(1)} s per block; blocks #{phase.startHeight}–#{phase.endHeight}.
+        {summary} Times are estimates at ≈ {(blockMs() / 1000).toFixed(1)} s per block; blocks #{phase.startHeight}–#{phase.endHeight}.
       </figcaption>
     </figure>
   );
@@ -148,7 +148,7 @@ export function FixedPrice({ phase, head, chainPrice }: { phase: Phase; head: nu
       <p className="font-mono text-3xl text-accent">{price === 0 ? "Free" : formatGnot(price)}</p>
       <p className="text-sm text-ink-2">Fixed price for the whole phase: it does not change from block to block.</p>
       <p className="text-xs text-muted">
-        {when ? `${when} · ` : ""}blocks #{phase.startHeight}–#{phase.endHeight}, times are estimates at ≈ {(chain.avgBlockMs / 1000).toFixed(1)} s per block.
+        {when ? `${when} · ` : ""}blocks #{phase.startHeight}–#{phase.endHeight}, times are estimates at ≈ {(blockMs() / 1000).toFixed(1)} s per block.
       </p>
     </div>
   );

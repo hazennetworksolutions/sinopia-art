@@ -4,13 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { blocksToDuration, formatGnot } from "@/chain/format";
 import { checkPhases, CORE, MIN_START_LEAD_BLOCKS, planLaunch, uploadsDeployed } from "@/chain/uploadTx";
-import { chain, MOCK_MODE } from "@/config/chain";
+import { MOCK_MODE } from "@/config/chain";
 import { TxStatus } from "../TxStatus";
 import { DEFAULT_PHASE, phasesFrom, SHORT_SALE_BLOCKS, type PhaseForm } from "./lib/phases";
 import { creatorCommit, newSecret, secretFileName, secretFileText } from "./lib/revealKey";
 import { useCreatorTx } from "./useCreatorTx";
 import { ck, creatorReads, Labeled, NavButtons, Notice, StepHeader } from "./ui";
 import { stepNumber, useWizard } from "./WizardContext";
+import { blockMs } from "@/chain/blockTime";
 
 /** Sale lengths offered without opening the custom editor. */
 const SALE_LENGTHS: { label: string; hours: number }[] = [
@@ -21,7 +22,7 @@ const SALE_LENGTHS: { label: string; hours: number }[] = [
   { label: "3 days", hours: 72 },
   { label: "7 days", hours: 168 },
 ];
-const hoursToBlocks = (h: number) => Math.round((h * 3_600_000) / chain.avgBlockMs);
+const hoursToBlocks = (h: number) => Math.round((h * 3_600_000) / blockMs());
 
 export function StepLaunch() {
   const w = useWizard();

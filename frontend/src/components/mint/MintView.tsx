@@ -16,9 +16,11 @@ import { SafeText } from "../SafeText";
 import { EmptyState, ErrorBoundary, ErrorState, Skeleton } from "../states";
 import { useIdParam } from "../useIdParam";
 import { setLastMint, useLastMint } from "./lastMint";
+import { EnginePreview, showPreview } from "./EnginePreview";
 import { MintBox } from "./MintBox";
 import { MintSuccess } from "./MintSuccess";
 import { Countdown, MintDayBar } from "./MintDay";
+import { MintWall, showWall } from "./MintWall";
 import { PhaseList } from "./PhaseList";
 import { FixedPrice, PriceCurve } from "./PriceCurve";
 import { RevealGrid } from "./RevealGrid";
@@ -88,6 +90,12 @@ function Sale({ c }: { c: Collection }) {
       <MintDayBar c={c} phases={phases.data} />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
+          {(showWall(c) || showPreview(c)) && (
+            <div className={`grid grid-cols-1 gap-6 ${showWall(c) && showPreview(c) ? "sm:grid-cols-2" : ""}`}>
+              <MintWall c={c} />
+              <EnginePreview c={c} />
+            </div>
+          )}
           {shownPhase && (
             <div className="panel p-4 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -106,7 +114,7 @@ function Sale({ c }: { c: Collection }) {
           )}
           <PhaseList phases={phases.data} head={head} wallet={wallet} />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="order-first flex flex-col gap-4 lg:order-none">
           {phase && !soldOut ? (
             <ErrorBoundary>
               <MintBox c={c} phase={phase} unitPrice={price.data} />

@@ -12,11 +12,11 @@ import { TxStatus } from "../TxStatus";
 import { CalendarButton } from "../CalendarButton";
 import { shareUrl } from "../Share";
 import { heightToDate } from "@/chain/ics";
-import { chain } from "@/config/chain";
 import { SafeText } from "../SafeText";
 import { parseSecret } from "./lib/revealKey";
 import { useCreatorTx } from "./useCreatorTx";
 import { ck, creatorReads } from "./ui";
+import { blockMs } from "@/chain/blockTime";
 
 const POLL = 10_000;
 
@@ -70,8 +70,8 @@ export function CreatorRevealPanel({ c, memorySecret = "", always = false }: { c
               event={{
                 uid: `creator-reveal-${c.id}@sinopia`,
                 title: `Reveal your secret: “${c.name}” on Sinopia`,
-                start: heightToDate(duty.saleEnd, head, chain.avgBlockMs),
-                end: heightToDate(duty.until, head, chain.avgBlockMs),
+                start: heightToDate(duty.saleEnd, head, blockMs()),
+                end: heightToDate(duty.until, head, blockMs()),
                 description: `The sale ends at block ${duty.saleEnd}. Reveal your secret before block ${duty.until} for the “2/2 fair” badge; keep your secret file at hand. Times are estimates from block heights.`,
                 url: `${shareUrl(`/collection/?c=${c.id}`)}#reveal`,
                 alarmsBefore: [0],

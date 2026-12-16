@@ -19,6 +19,16 @@ commits in this repository.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 
+## Site 0.9.28 (16 December 2026)
+
+- Mint page: the edition as a wall. Every minted token is a sealed card, every sheet still for sale a red underdrawing,
+  until the reveal turns them over.
+- Mint page: "What the engine draws", sample artworks from the drop's engine with the collection's parameters, drawn in
+  the browser from fixed sample seeds and labelled as samples; the drop's own artworks are decided at the reveal.
+- Countdowns and time estimates use the block time measured from the chain (two block headers, refreshed every 10
+  minutes) instead of a fixed average; on mainnet the average had drifted from ≈ 3.5 s to ≈ 3.9 s per block.
+- On small screens the mint box comes first.
+
 ## Site 0.9.27 (15 December 2026)
 
 - Uploaded artworks are shown whole in their frame. A wide or tall upload was cropped to the square frame; engine
