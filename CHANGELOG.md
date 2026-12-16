@@ -19,6 +19,14 @@ commits in this repository.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 
+## Site 0.9.29 (17 December 2026)
+
+- New page "Try without a wallet" at /try/: pick an engine, draw a random seed, and the page shows its own copy's
+  drawing next to a Gno.land node's `core.RenderWith` for the same seed, with both sha256 hashes and the verdict
+  (byte-identical, or an honest note if they ever differ) and a link to run the query yourself. Only engines whose
+  bundled copy matches the fingerprint recorded on chain are used; the chain is asked only when the visitor presses
+  the button. Linked from the home page and the top of the README.
+
 ## Site 0.9.28 (16 December 2026)
 
 - Mint page: the edition as a wall. Every minted token is a sealed card, every sheet still for sale a red underdrawing,

@@ -6,7 +6,7 @@
 
 **Generative art as code on Gno.land: artists publish engines as Gno packages, the chain draws every token, and anyone can recompute any artwork.**
 
-**[▶ Demo video (2:44)](https://www.youtube.com/watch?v=1Eu2lv-uX5Q) · [Gallery in gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery) · [Verify a token from chain](https://sinopia.land/token/?c=2&t=1)**
+**[▶ Demo video (2:44)](https://www.youtube.com/watch?v=1Eu2lv-uX5Q) · [No wallet? Check the chain's work in 30 seconds](https://sinopia.land/try/) · [Verify a token from chain](https://sinopia.land/token/?c=2&t=1) · [Gallery in gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery)**
 
 **Live on Gno.land mainnet (`gnoland-1`): https://sinopia.land** · realm
 [`gno.land/r/nym-sinopia000/sinopia/core`](https://gno.land/r/nym-sinopia000/sinopia/core) · 32 packages · 12 engines
@@ -93,6 +93,9 @@ source ([Fairness & trust model](#fairness--trust-model)).
 ## Try it
 
 **Without a wallet (2 minutes):**
+0. Open https://sinopia.land/try/, pick an engine and press **Draw a seed**: this page draws the artwork with its own copy
+   of the engine, a mainnet node draws the same seed with `core.RenderWith`, and the two sha256 hashes are compared
+   (byte-identical).
 1. Open the gallery in gnoweb: https://gno.land/r/nym-sinopia000/sinopia/gallery. The realm renders every collection
    and token with its "How to verify" recipe, straight from chain state.
 2. Open a token on the site and press **Verify assignment**: https://sinopia.land/token/?c=2&t=1

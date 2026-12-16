@@ -51,6 +51,11 @@ export const PAGES = {
     title: "Studio",
     description: "Explore the registered generative engines: change parameters, see trait odds and preview outputs before an engine becomes a collection.",
   },
+  try: {
+    path: "/try/",
+    title: "Try without a wallet",
+    description: "Pick an engine, draw a seed and watch a Gno.land node draw the same artwork as this page, byte for byte. No wallet needed.",
+  },
   studioWrite: {
     path: "/studio/write/",
     title: "Write an engine",

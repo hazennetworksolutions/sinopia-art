@@ -28,6 +28,9 @@ export function Hero() {
             Open the Studio
           </Link>
         </div>
+        <Link href="/try/" className="link self-start text-sm">
+          No wallet? Check the chain&apos;s work in 30 seconds →
+        </Link>
       </div>
     </section>
   );

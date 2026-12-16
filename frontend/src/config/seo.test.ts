@@ -65,6 +65,7 @@ describe("seo", () => {
       `${ORIGIN}/explore/`,
       `${ORIGIN}/mint/`,
       `${ORIGIN}/studio/`,
+      `${ORIGIN}/try/`,
       `${ORIGIN}/studio/write/`,
       `${ORIGIN}/create/`,
     ]);
