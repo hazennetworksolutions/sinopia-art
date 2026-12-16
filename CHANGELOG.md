@@ -11,8 +11,11 @@ commits in this repository.
 
 ### Docs
 
-- README: the mainnet deployment at the top: https://sinopia.land, the core realm, the Ebru · Mainnet Edition drop.
-  Every Onyx link now points to testnet.sinopia.land, since sinopia.land serves mainnet.
+- README: mainnet first. The top links open the new demo video (recorded on mainnet), the gnoweb gallery and a token to
+  verify from chain; the facts, collections, "Try it" steps, key transactions, admin multisig, engine table (the 12
+  mainnet engines under their plain names), package paths and roadmap now describe `gnoland-1`. A new note on the
+  tokens: every collection is a GRC721 with the creator's royalty inside the token (grc721 royalty extension). The
+  rehearsals before mainnet stay in their own section.
 
 ## Site 0.9.27 (15 December 2026)
 
