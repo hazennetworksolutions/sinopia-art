@@ -60,8 +60,11 @@ Engine-specific rules:
   sizes (`Cards` 20, `TraitCounts` 50, `StudioTraits` 50): each token's traits are read from the store (~17.3M worst).
   The site has no kit loader yet, so store-kit token art and Studio previews of store kits come from the chain.
 
-Full paths on the live set (sinopia4, since 2026-11-28): `p/` = `gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/art/<name>/v1`,
-engine id = `gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/<name>`; sources say `…/sinopia/…` and the
+Full paths on Gno.land mainnet (since 2026-12-15): `p/` = `gno.land/p/nym-sinopia000/sinopia/art/<name>` (each engine in
+its latest version under its plain name; Genesis keeps `art/genesis/v1`), engine id =
+`gno.land/r/nym-sinopia000/sinopia/engines/<name>`. On the Onyx testnet (sinopia4, since 2026-11-28): `p/` =
+`gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/art/<name>/v1`, engine id =
+`gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/engines/<name>`. Sources say `…/sinopia/…` and the
 deploy tool rewrites them. History: on sinopia3 (2026-11-04 to 2026-11-28) the p/ packages were under `…/sinopia/art/<name>/v1`
 and the engine ids under `…/sinopia3/engines/<name>`; those records stay readable on chain.
 

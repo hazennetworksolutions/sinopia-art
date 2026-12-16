@@ -1,7 +1,9 @@
 # Sinopia architecture
 
 One page: what runs where, who can change what, and how a token's art is fixed. Paths are relative to
-`realms/`; on Onyx they live under `gno.land/{p,r}/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/…`.
+`realms/`; on Gno.land mainnet (`gnoland-1`) they live under `gno.land/{p,r}/nym-sinopia000/sinopia/…`
+(core: [`gno.land/r/nym-sinopia000/sinopia/core`](https://gno.land/r/nym-sinopia000/sinopia/core)); the Onyx testnet
+deployment uses `gno.land/{p,r}/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/sinopia4/…`.
 
 ```mermaid
 flowchart LR
