@@ -19,6 +19,16 @@ commits in this repository.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 
+## Site 0.9.30 (17 December 2026)
+
+- Verify keeps working when the node it reads from is down: a read pinned to one node (the "independent node" of
+  Recompute from chain and Verify assignment) now falls back to the profile's other nodes, and the panel names the
+  node that answered. Every other read already walked the profile's nodes in order.
+- After a failover the site stays on the node that answered for two minutes before trying the first one again, so a
+  node that is down does not slow a read every half minute.
+- Tests: a node made unreachable in a fake fetch, for reads, pinned reads, the head height, the block-time
+  measurement and the indexer.
+
 ## Site 0.9.29 (17 December 2026)
 
 - New page "Try without a wallet" at /try/: pick an engine, draw a random seed, and the page shows its own copy's

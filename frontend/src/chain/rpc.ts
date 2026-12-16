@@ -5,10 +5,14 @@ import { classifyRealmLog, RealmError, TransportError } from "./errors";
  * Read-only Tendermint2 RPC client.
  *
  * - Walks `chain.rpc` in order and sticks to the first endpoint that answers.
- * - Our own node (index 0) gets a tight budget so failover is fast; public
- *   fallbacks are much slower (measured ~14 s vs ~0.4 s) and get more time.
+ * - The first endpoint (the profile's preferred node) gets a tight budget so
+ *   failover is fast; the others get more time.
  * - A sticky fallback is dropped after PRIMARY_REPROBE_MS so one slow moment
- *   does not pin the whole session to the slow node.
+ *   does not pin the whole session to the slow node; long enough that a node
+ *   that is down does not stall a read every few seconds.
+ * - A read pinned to one node (Verify reads from an independent node on
+ *   purpose) still falls back to the others when that node does not answer,
+ *   and `answeredHost` tells the page which node did.
  * - A chain-side error is a real answer and is never retried elsewhere.
  * - Identical in-flight requests share one fetch; at most MAX_CONCURRENT
  *   requests run at once so a gallery page can not flood the node.
@@ -16,7 +20,7 @@ import { classifyRealmLog, RealmError, TransportError } from "./errors";
 
 const PRIMARY_TIMEOUT_MS = 8_000;
 const FALLBACK_TIMEOUT_MS = 20_000;
-const PRIMARY_REPROBE_MS = 30_000;
+const PRIMARY_REPROBE_MS = 120_000;
 const MAX_CONCURRENT = 6;
 
 let preferred = 0;
@@ -37,6 +41,16 @@ async function withSlot<T>(run: () => Promise<T>): Promise<T> {
 }
 
 const inflight = new Map<string, Promise<string>>();
+
+/** For a pinned read: which endpoint index last answered it. */
+const answeredBy = new Map<number, number>();
+
+/** Host of the node that last answered reads pinned to `index`, or null before any answer. */
+export function answeredHost(index: number): string | null {
+  const i = answeredBy.get(index);
+  const ep = i === undefined ? undefined : chain.rpc[i];
+  return ep ? new URL(ep).host : null;
+}
 
 function toBase64(s: string): string {
   const bytes = new TextEncoder().encode(s);
@@ -87,11 +101,25 @@ export interface QueryOptions {
 async function abciQuery(path: string, data: string, opts: QueryOptions = {}): Promise<string> {
   const endpoints = chain.rpc;
   if (opts.endpoint !== undefined) {
-    const ep = endpoints[opts.endpoint];
-    if (!ep) throw new TransportError("no such endpoint");
-    return withSlot(() =>
-      queryEndpoint(ep, path, data, opts.endpoint === 0 ? PRIMARY_TIMEOUT_MS : FALLBACK_TIMEOUT_MS),
-    );
+    const pin = opts.endpoint;
+    if (!endpoints[pin]) throw new TransportError("no such endpoint");
+    // The pinned node first, with the tight budget; if it does not answer, the others in order.
+    const order = [pin, ...endpoints.map((_, i) => i).filter((i) => i !== pin)];
+    return withSlot(async () => {
+      const failures: string[] = [];
+      for (const [k, index] of order.entries()) {
+        const endpoint = endpoints[index]!;
+        try {
+          const out = await queryEndpoint(endpoint, path, data, k === 0 ? PRIMARY_TIMEOUT_MS : FALLBACK_TIMEOUT_MS);
+          answeredBy.set(pin, index);
+          return out;
+        } catch (err) {
+          if (!(err instanceof TransportError)) throw err;
+          failures.push(`${new URL(endpoint).host}: ${err.message}`);
+        }
+      }
+      throw new TransportError(`all RPC endpoints failed (${failures.join("; ")})`);
+    });
   }
 
   const key = `${path}\u0000${data}`;

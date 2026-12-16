@@ -5,7 +5,7 @@ import { describeError } from "@/chain/errors";
 import type { VerifiedMedia } from "@/chain/ipfs";
 import { assignToken, permKey } from "@/chain/perm";
 import { realms } from "@/chain/realms";
-import { endpointHost, rpcEndpointCount } from "@/chain/rpc";
+import { answeredHost, endpointHost, rpcEndpointCount } from "@/chain/rpc";
 import type { Artwork, Collection, RevealedArtwork } from "@/chain/schemas";
 import type { StepStatus, VerifyStep } from "@/chain/verify";
 import { storeIdOf, UPLOAD_PAGE } from "@/chain/upload";
@@ -158,7 +158,7 @@ export function UploadVerifyPanel({ collection: c, token }: { collection: Collec
             ? "Available after the reveal: the assignment depends on the final salt."
             : realms.mode === "mock"
               ? "Mock mode: reads the simulated chain; the hashing and shuffle are real."
-              : <>Reads from <span className="font-mono">{endpointHost(endpoint)}</span> and recomputes the shuffle in your browser.</>}
+              : <>Reads from <span className="font-mono">{answeredHost(endpoint) ?? endpointHost(endpoint)}</span> and recomputes the shuffle in your browser.</>}
         </p>
       </div>
       {steps && (

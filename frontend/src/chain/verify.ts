@@ -3,6 +3,7 @@ import { BADGE_LABEL, commitOf, expectedBadge, openSaltOf, saltOf, seedOf, sha25
 import type { RealmsApi } from "./realms";
 import { decodeSvgDataUri } from "./sanitize";
 import type { Collection, Engine } from "./schemas";
+import { answeredHost } from "./rpc";
 
 /**
  * "Recompute from chain" (design §6.6). Reads provenance from a different
@@ -67,7 +68,7 @@ export async function runVerification(
   update("fetch", "running");
   const prov = await api.provenance(c.id, opts);
   if (prov.chainId !== chain.chainId) fail("fetch", `Provenance belongs to ${prov.chainId}, not ${chain.chainId}.`);
-  else update("fetch", "ok", `${input.endpointHost} · ${prov.chainId}`);
+  else update("fetch", "ok", `${answeredHost(input.endpoint) ?? input.endpointHost} · ${prov.chainId}`);
   const domain = prov.domain ?? chain.provenanceDomain;
   const open = prov.mode === "open";
 

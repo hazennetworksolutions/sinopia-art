@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { describeError } from "@/chain/errors";
 import { realms } from "@/chain/realms";
-import { endpointHost, rpcEndpointCount } from "@/chain/rpc";
+import { answeredHost, endpointHost, rpcEndpointCount } from "@/chain/rpc";
 import type { Collection, Engine } from "@/chain/schemas";
 import { plannedSteps, runVerification, type StepStatus, type VerifyStep } from "@/chain/verify";
 import { useReducedMotion } from "../useReducedMotion";
@@ -68,7 +68,7 @@ export function VerifyPanel({ collection, engine, token }: { collection: Collect
             "Mock mode: reads the simulated chain; the hashing is real."
           ) : (
             <>
-              Reads from <span className="font-mono">{endpointHost(independentEndpoint())}</span> and hashes everything in your browser.
+              Reads from <span className="font-mono">{answeredHost(independentEndpoint()) ?? endpointHost(independentEndpoint())}</span> and hashes everything in your browser.
             </>
           )}
         </p>
