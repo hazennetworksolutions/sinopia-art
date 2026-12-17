@@ -16,4 +16,4 @@ func main(cur realm) {
 // sinopia-core/4 true
 
 // Gas:
-// 572802
+// 573241

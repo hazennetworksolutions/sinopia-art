@@ -8,9 +8,10 @@
 # Every package of realms/ is copied to examples/gno.land/<module path> inside the gno tree (so packages
 # can import each other by their gnomod.toml module paths), then the requested ones are linted and tested.
 # With no package given, every package dir is tested (the full suite takes a while).
-# The gno binary is built from that tree unless $GNOBIN is set. SKIP_LINT=1 runs the tests only (scripts/mutants.py). Target: gno v1.8.1 (commit 296f29a,
-# the version Gno.land mainnet runs); gas goldens are pinned on it:
-#   git clone --branch v1.8.1 --depth 1 https://github.com/gnolang/gno ~/src/gno
+# The gno binary is built from that tree unless $GNOBIN is set. SKIP_LINT=1 runs the tests only (scripts/mutants.py). Target: gno v1.9.0 (commit fc88fda,
+# the version Gno.land mainnet runs since block 2,300,801); gas goldens are pinned on it:
+#   git clone --branch v1.9.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
+# p/safe/v1, p/safe/v2, p/art/pafta/v1 and spike/upload/store stay exactly as deployed; test them on gno v1.8.1.
 set -euo pipefail
 cd "$(dirname "$0")/../realms"
 GNO_SRC=$(cd "${1:?gno source dir}" && pwd)

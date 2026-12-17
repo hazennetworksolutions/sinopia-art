@@ -9,6 +9,14 @@ commits in this repository.
 
 ## Unreleased
 
+### Tests
+
+- The Gno suite runs on gno v1.9.0, the version Gno.land mainnet runs since block 2,300,801. 70 gas goldens moved by
+  10 to 74,010 gas (at most 0.08%), from v1.9.0's gas accounting; no other expectation changed.
+- `p/safe/v1`, `p/safe/v2`, `p/art/pafta/v1` and `spike/upload/store` stay byte for byte as deployed and are tested on
+  gno v1.8.1 in their own CI group: gno v1.9.0 runs deployed code as it is and applies its new naming rules (a
+  builtin name or `cur` as an identifier) to new packages. The mutation tests stay on v1.8.1 for the same reason.
+
 ### Docs
 
 - README: mainnet first. The top links open the new demo video (recorded on mainnet), the gnoweb gallery and a token to

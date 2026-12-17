@@ -1,8 +1,10 @@
 name: Gno tests
 
-# `gno lint` + `gno test` for every package dir under realms/ (scripts/gno-test.sh), against gno v1.8.1,
-# the version Gno.land mainnet runs (gas goldens are pinned on it). The suite is split into package groups that run
-# in parallel; together the groups cover every dir with a gnomod.toml. No deploy, no secrets.
+# `gno lint` + `gno test` for every package dir under realms/ (scripts/gno-test.sh), against gno v1.9.0,
+# the version Gno.land mainnet runs since block 2,300,801 (gas goldens are pinned on it). The suite is split into
+# package groups that run in parallel; together the groups cover every dir with a gnomod.toml. No deploy, no secrets.
+# FROZEN: packages already deployed byte for byte that gno v1.9.0 no longer accepts as new source (a builtin name or
+# `cur` as an identifier); deployed code keeps running, so they stay as deployed and are tested on gno v1.8.1.
 on:
   push:
     branches: [main]
@@ -28,8 +30,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # gnolang/gno tag v1.8.1 (the version Gno.land mainnet runs)
-  GNO_REF: 296f29ac3a70e2110bdc84c0975aa43625b31132
+  # gnolang/gno tag v1.9.0 (the version Gno.land mainnet runs)
+  GNO_REF: fc88fda087bf7cc548bf725bde006feff7643ce9
+  # gnolang/gno tag v1.8.1, for the FROZEN group only
+  GNO_REF_FROZEN: 296f29ac3a70e2110bdc84c0975aa43625b31132
+  FROZEN: p/safe/v1 p/safe/v2 p/art/pafta/v1 spike/upload/store
 
 jobs:
   gno:
@@ -40,15 +45,15 @@ jobs:
       fail-fast: false
       matrix:
         # p-art: p/art/*  · p-lib: rest of p/  · r-core: r/core  · r-engines: r/engines/*
-        # r-other: rest of r/  · spike: spike/* and anything not matched above
-        group: [p-art, p-lib, r-core, r-engines, r-other, spike]
+        # r-other: rest of r/  · spike: spike/* and anything not matched above  · frozen: $FROZEN on v1.8.1
+        group: [p-art, p-lib, r-core, r-engines, r-other, spike, frozen]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/checkout@v4
         with:
           repository: gnolang/gno
-          ref: ${{ env.GNO_REF }}
+          ref: ${{ matrix.group == 'frozen' && env.GNO_REF_FROZEN || env.GNO_REF }}
           path: gno-src
 
       - uses: actions/setup-go@v5
@@ -61,7 +66,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: gno-src/build/gno
-          key: gno-bin-${{ runner.os }}-${{ runner.arch }}-${{ env.GNO_REF }}-go${{ steps.go.outputs.go-version }}
+          key: gno-bin-${{ runner.os }}-${{ runner.arch }}-${{ matrix.group == 'frozen' && env.GNO_REF_FROZEN || env.GNO_REF }}-go${{ steps.go.outputs.go-version }}
 
       - name: Gno lint + test (${{ matrix.group }})
         env:
@@ -69,6 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           group_of() {
+            case " $FROZEN " in *" $1 "*) echo frozen; return ;; esac
             case "$1" in
               p/art/*) echo p-art ;;
               p/*) echo p-lib ;;

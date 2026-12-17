@@ -128,7 +128,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 - Every collection is a GRC721 token with its royalty in the token (grc721 royalty extension).
 - On-chain rehearsals R1–R6 on 27 Nov 2026 before mainnet (squatting refused, full sale and trade cycle, upload,
   beacon-only path, pause budget).
-- 51/51 mutants of the security checks, every one caught by a test; 1,214 frontend tests and the Gno suite (109 `_test.gno` files, 157 filetests) green on gno v1.8.1, the version mainnet runs.
+- 51/51 mutants of the security checks, every one caught by a test; 1,232 frontend tests and the Gno suite (109 `_test.gno` files, 157 filetests) green on gno v1.9.0, the version mainnet runs.
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, and 10/10 tokens per engine checked against
   `TokenURI` on chain.
 
@@ -289,7 +289,7 @@ reveal.
 
 ## What the chain rejects
 
-Every rejection below is a reproducible test that runs in CI on gno v1.8.1, with the exact message core gives.
+Every rejection below is a reproducible test that runs in CI on gno v1.9.0, with the exact message core gives.
 
 | Attempt | Result | Test |
 |---|---|---|
@@ -344,12 +344,14 @@ check: https://sinopia.land/studio/write/
 ## Tests & rehearsals
 
 **Realm tests** (Gno): 61 package directories, 109 `_test.gno` files and 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155); 124 files pin gas with
-`// Gas:` goldens, so a cost regression fails the build. Target **gno v1.8.1** (commit `296f29a`, the version Gno.land
-mainnet runs). All 61 directories are green on gno v1.8.1 in CI (`.github/workflows/gno.yml`), run on
-every change to `realms/` and daily.
+`// Gas:` goldens, so a cost regression fails the build. Target **gno v1.9.0** (commit `fc88fda`, the version Gno.land
+mainnet runs since block 2,300,801). All 61 directories are green in CI (`.github/workflows/gno.yml`), run on every
+change to `realms/` and daily: 57 on gno v1.9.0, and on gno v1.8.1 the four packages that stay exactly as deployed
+(`p/safe/v1`, `p/safe/v2`, `p/art/pafta/v1`, `spike/upload/store`), since v1.9.0 accepts deployed code as it is
+and applies its new naming rules to new packages.
 
 ```sh
-git clone --branch v1.8.1 --depth 1 https://github.com/gnolang/gno ~/src/gno
+git clone --branch v1.9.0 --depth 1 https://github.com/gnolang/gno ~/src/gno
 bash scripts/gno-test.sh ~/src/gno                                   # every package: lint + test (takes a while)
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
@@ -384,7 +386,7 @@ identical to the TypeScript twin 10/10.
 [`scripts/mutants.py`](scripts/mutants.py) breaks each security check of the realms once and requires a failing Gno
 test for every break: commit–reveal (14), salt and seed derivation (6), fee, royalty and engine-fee split (8), mint
 checks (6), market and listing deposit (6), admin timelock and pause budget (5), SVG allowlist (6). Result on gno
-v1.8.1: **51/51 mutants caught**. It runs in CI ([`mutants.yml`](.github/workflows/mutants.yml)) on every change to
+v1.8.1, the gno release `p/safe/v2` was deployed with: **51/51 mutants caught**. It runs in CI ([`mutants.yml`](.github/workflows/mutants.yml)) on every change to
 `realms/` and weekly.
 
 ```sh
