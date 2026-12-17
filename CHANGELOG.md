@@ -27,6 +27,9 @@ commits in this repository.
 - README: the judges' table links the 30-second no-wallet check; current test counts (1,232 frontend tests in 74
   files, the Gno suite on gno v1.9.0); 11 generative engines on mainnet; the 16–17 Dec items in "What's new"; Verify
   names the node that answered when it falls back.
+- README: uploaded collections up front. The artist picks the storage for each file (on chain or IPFS, or both in
+  one collection), with the sha256 check and the storage badge; a new "Artist storage" row in "At a glance"; rehearsal
+  R5 names its mixed collection.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 

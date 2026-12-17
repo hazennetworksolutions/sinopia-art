@@ -15,8 +15,12 @@ registered and claimed · GRC721 tokens with royalties · 2-of-3 admin multisig 
 **Mainnet drop: [Ebru](https://sinopia.land/mint/?c=1)**, 64 sheets of marbled paper, free mint, up to 2 per wallet,
 open until block 2,358,862 (17–18 Dec 2026), then the reveal with the mainnet beacon.
 
-- **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload
-  hand-drawn work into a sealed on-chain store.
+- **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload their own
+  artwork as a collection. **The artist picks the storage for each file:** fully on chain (permanent, nothing to host)
+  or IPFS (lower cost, files up to 50 MiB; only the CIDv1 and sha256 go on chain), or both in one collection. IPFS
+  keeps the same trust: the site checks every file's sha256 against the chain before showing it, and every collection
+  and token carries a storage badge (On-chain, IPFS or Mixed). Supported on mainnet; a mixed collection was rehearsed
+  on chain ([R5](#tests--rehearsals), [site 0.6.0](CHANGELOG.md#uploaded-collections-site-060-and-061-4-november-2026)).
 - **Collectors:** recompute any token's image from the chain, byte for byte, from any node, without trusting this site.
 - **Everyone:** if the site goes away, every collection and token is still readable in gnoweb.
 - **Standards:** every collection is a GRC721 token (`gno.land/p/nt/grc721`) with the creator's royalty inside the
@@ -82,6 +86,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 12 platform engines, registered and claimed by their author (11 generative + 1 upload engine) | Studio; `core.Engines` |
 | Tokens | GRC721 (`gno.land/p/nt/grc721`) with the grc721 royalty extension; `core.Token(cid)`, `core.Royalty(cid)` | gnoweb, any GRC721 reader |
+| Artist storage | per file: on chain (PNG, JPEG, WebP or GIF ≤ 256 KiB; SVG ≤ 16 KiB) or IPFS (CIDv1 + sha256 on chain, ≤ 50 MiB); both can mix in one collection; badge On-chain / IPFS / Mixed | `assets/v1` store records; rehearsal R5 |
 | Use on chain | 2 collections: the Ebru drop and Coblyn Alpha Pioneer | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig `g1auaw6rlz8mxkl2eqqx8cq9zxzlw97n9gckgjn0`, ~48 h timelock on every op, bounded pause ([members](#how-sinopia-drops-work)) | `core.Admin()`, `PendingOps` |
 | Randomness beacon | `g1vf4qzdmexhtmnhs8ergj07mmwwusqdt4gfd2d6`, commits before every sale and reveals after it | Provenance on any token |
@@ -378,7 +383,7 @@ cd frontend && npm ci && npm run typecheck && npm test && npm run build
 | R2 | Genesis registered; bootstrap ops; admin handed to the 2/3 multisig in one tx | Register 80.3M; tx at 1450180 |
 | R3 | a squat on a reserved fingerprint is refused on chain; a third party's commit–reveal reservation beats a copy published first | refused tx at 1451194 (`wvUdljD8yyMy7/Fsj/LB7IqDieAQySna9AJnhoicsUY=`) |
 | R4 | 14 engines registered, claimed, verified | Register 29.6M (upload) to 323.8M (Kilim) |
-| R5 | create → mint → reveal 2/2 → list → buy; royalty and fee split correct to the ugnot; cancel, update price, burn; 50-token collection; soulbound and open modes; 256 KiB PNG upload | Buy 29.5M at 1451347 (`Hc+D4ALCnHD+IqEPBu8EFPY7i3t/VcC6uSoSoHpazrc=`); Mint ×10 25.3M–31.4M |
+| R5 | create → mint → reveal 2/2 → list → buy; royalty and fee split correct to the ugnot; cancel, update price, burn; 50-token collection; soulbound and open modes; 256 KiB PNG upload in a collection mixing on-chain and IPFS files (badge Mixed) | Buy 29.5M at 1451347 (`Hc+D4ALCnHD+IqEPBu8EFPY7i3t/VcC6uSoSoHpazrc=`); Mint ×10 25.3M–31.4M |
 | R6 | creator stays silent → beacon reveals in its grace window → Final "beacon-only"; multisig Pause/Unpause with bounded budget | beacon reveal 14.7M at 1451965; Pause tx at 1451247 |
 
 Engine runs for Kilim, Giornate, Sima, Çınar and Ebru: 10 tokens each, Final 2/2, `TokenURI` bytes and traits
