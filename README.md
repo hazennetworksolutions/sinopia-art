@@ -251,11 +251,11 @@ mainnet. Every collection stays readable and recomputable from the chain, and ev
 | Month (2027) | Ships | Grows |
 |---|---|---|
 | January | the Ebru reveal written up, every value recomputable from chain; list and buy from the token page; a path from `/try` to the engine's live drop; the drand randomness provider and its keeper | first curated selections in the gnoweb gallery; first artist collaborations announced |
-| February | a drop on an engine by an external artist, who earns the engine fee (0–5 %, on chain) on every sale; the "publish your engine" guide renewed in the Studio; the next core release with the open Low/Info items | 2–3 generative artists and Gno developers invited to write engines |
+| February | a drop on an engine by an external artist, who earns the engine fee (0–5 %, on chain) on every sale; the "publish your engine" guide renewed in the Studio; the next core release with the open Low/Info items and an optional "vault mode" (a transfer delay the owner turns on, for collections on the new core); a shared `p/` package for commit–reveal and seed derivation that other projects import (core keeps its own copy) | 2–3 generative artists and Gno developers invited to write engines |
 | March | the Çınar spring drop: the engine's chain calendar turns to spring at block 4,576,000 (late March at today's block time); the first curated season with an on-chain exhibition page; an external audit of the core | 3-month check against the targets below |
-| April | the upload engine and engines as collection infrastructure for galleries, events, brands and communities, and as a badge and reward service for other projects; Pafta and Katman drops | the first verifiable prints: each print carries a QR code to its token and **Recompute from chain** |
+| April | the upload engine and engines as collection infrastructure for galleries, events, brands and communities, and as a badge and reward service for other projects; an on-chain verification package: any realm recomputes a token's seed and its `TokenURI` hash on chain (**Recompute from chain** for realms); Pafta and Katman drops | the first verifiable prints: each print carries a QR code to its token and **Recompute from chain** |
 | May | offers and bargaining on the market (`offers/v1`); a collaboration with an established artist, minted fully on chain, the artist sharing the primary sale and the engine fee | exhibition and event screenings; merch |
-| June | Engine SDK v2 and gallery improvements; payments in more tokens when IBC is live (below) | an artist grant or residency programme; 6-month check |
+| June | Engine SDK v2 with a "living engines" kit: the inputs that keep Çınar alive (`mintHeight`, `lastMove`, `moves`, `h`, `firstOwner`, passed through `RenderWithInput`) open to external authors, for art that changes with age, holding time and hand-overs; gallery improvements; payments in more tokens when IBC is live (below) | an artist grant or residency programme; 6-month check |
 
 **Payments in more tokens, when IBC goes live on Gno.land mainnet.** Today every price, fee and royalty settles in GNOT.
 Once IBC is live, tokens from other chains arrive on Gno.land as GRC20 vouchers, and Sinopia mints and markets will
@@ -266,7 +266,7 @@ the chosen token and split it by the same rules (protocol fee, engine author fee
 minter joins through the multisig's `minter.add` op and its ~48 h timelock; core, tokens and art stay unchanged, and
 GNOT keeps working. The same path lets a creator price a drop in a game's token or any other GRC20.
 
-**Built for other projects.** Read APIs other realms import for ownership, art and provenance; partner
+**Built for other projects.** Packages other realms import: commit–reveal and seed derivation, on-chain verification of a token's seed and art, and read APIs for ownership, art and provenance; partner
 integrations for markets and games through the GRC721 interface and the upload engine; a first visit that needs no
 wallet, from `/try` to the gallery; every action reachable from gnoweb, not only reading.
 

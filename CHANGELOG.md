@@ -33,6 +33,8 @@ commits in this repository.
 - README: the roadmap moves up and opens: January to June 2027 month by month (artist collaborations, curated
   seasons, verifiable prints, Çınar's spring drop, market offers, Engine SDK v2), payments in more tokens when IBC goes
   live on Gno.land mainnet, plans for other projects, monthly rhythm and usage targets; a new infrastructure section.
+- README roadmap: a shared commit–reveal and seed package (February), an on-chain verification package for realms
+  (April), a "living engines" kit in Engine SDK v2 (June) and an optional vault mode in the next core.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 
