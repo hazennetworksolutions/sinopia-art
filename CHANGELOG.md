@@ -30,6 +30,9 @@ commits in this repository.
 - README: uploaded collections up front. The artist picks the storage for each file (on chain or IPFS, or both in
   one collection), with the sha256 check and the storage badge; a new "Artist storage" row in "At a glance"; rehearsal
   R5 names its mixed collection.
+- README: the roadmap moves up and opens: January to June 2027 month by month (artist collaborations, curated
+  seasons, verifiable prints, Çınar's spring drop, market offers, Engine SDK v2), payments in more tokens when IBC goes
+  live on Gno.land mainnet, plans for other projects, monthly rhythm and usage targets; a new infrastructure section.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 

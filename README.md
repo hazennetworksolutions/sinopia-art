@@ -34,6 +34,7 @@ open until block 2,358,862 (17–18 Dec 2026), then the reveal with the mainnet 
 | User appeal | [a 30-second check without a wallet](https://sinopia.land/try/) (the page's render next to the chain's, byte for byte), Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 11 generative engines live on mainnet, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
 | Docs & demo | demo video recorded on mainnet, one-page architecture, byte-level [seed format](docs/seed-format.md) checked against a live token, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
+| Next six months | a tagged release every month, January to June 2027: artist collaborations, curated seasons, verifiable prints, payments in more tokens when IBC goes live, and usage targets for months 3 and 6 | [Roadmap](#roadmap) |
 
 **Collections on mainnet** (`core.Collections(0, 100)`):
 
@@ -63,6 +64,8 @@ source ([Fairness & trust model](#fairness--trust-model)).
 - [Try it](#try-it)
 - [Evidence per criterion](#evidence-per-criterion)
 - [What's new during the hackathon (since 23 Nov)](#whats-new-during-the-hackathon-since-23-nov)
+- [Roadmap: the next six months](#roadmap)
+- [Infrastructure: Hazen Network Solutions](#infrastructure-hazen-network-solutions)
 - [How it is built](#how-it-is-built)
 - [Fairness & trust model](#fairness--trust-model)
 - [How Sinopia drops work](#how-sinopia-drops-work)
@@ -72,7 +75,6 @@ source ([Fairness & trust model](#fairness--trust-model)).
 - [Tests & rehearsals](#tests--rehearsals)
 - [Security](#security)
 - [Live deployment](#live-deployment)
-- [Roadmap](#roadmap)
 - [License](#license)
 - [Credits](#credits)
 - [Team](#team)
@@ -138,10 +140,10 @@ source ([Fairness & trust model](#fairness--trust-model)).
 - TypeScript twins byte-identical to the Gno engines: goldens in the tests, and 10/10 tokens per engine checked against
   `TokenURI` on chain.
 
-**Roadmap** (details in [Roadmap](#roadmap))
-- The drand randomness provider: built and tested, planned for upcoming drops.
-- An external audit of the core.
-- More engines and more artists.
+**Roadmap** (month by month in [Roadmap](#roadmap))
+- Collaborations with established artists, curated seasons and prints verifiable against the chain.
+- Payments in ATONE, PHOTON, USDC and ETH when IBC goes live on Gno.land mainnet.
+- The drand randomness provider, an external audit of the core, Engine SDK v2.
 
 License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine's manifest licence (`CC-BY-NC-4.0`); see [License](#license).
 
@@ -238,6 +240,54 @@ Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 2
 - **3 Dec:** open-source release; development continues in this repository.
 - **Security review (3 Dec)** by Claude Mythos 5.2: no Critical or High issue; its Medium item, an SVG expansion
   limit, is enforced by the site since 0.9.15. Mints priced 0 (free phases) work on the site too.
+
+## Roadmap
+
+**Where Sinopia is going.** Over the next six months Sinopia grows from a platform with its own drops into on-chain
+collection infrastructure for artists, galleries and other projects: collaborations with established artists,
+curated seasons, prints you can verify against the chain, and payments in more tokens once IBC reaches Gno.land
+mainnet. Every collection stays readable and recomputable from the chain, and every month ships a tagged release.
+
+| Month (2027) | Ships | Grows |
+|---|---|---|
+| January | the Ebru reveal written up, every value recomputable from chain; list and buy from the token page; a path from `/try` to the engine's live drop; the drand randomness provider and its keeper | first curated selections in the gnoweb gallery; first artist collaborations announced |
+| February | a drop on an engine by an external artist, who earns the engine fee (0–5 %, on chain) on every sale; the "publish your engine" guide renewed in the Studio; the next core release with the open Low/Info items | 2–3 generative artists and Gno developers invited to write engines |
+| March | the Çınar spring drop: the engine's chain calendar turns to spring at block 4,576,000 (late March at today's block time); the first curated season with an on-chain exhibition page; an external audit of the core | 3-month check against the targets below |
+| April | the upload engine and engines as collection infrastructure for galleries, events, brands and communities, and as a badge and reward service for other projects; Pafta and Katman drops | the first verifiable prints: each print carries a QR code to its token and **Recompute from chain** |
+| May | offers and bargaining on the market (`offers/v1`); a collaboration with an established artist, minted fully on chain, the artist sharing the primary sale and the engine fee | exhibition and event screenings; merch |
+| June | Engine SDK v2 and gallery improvements; payments in more tokens when IBC is live (below) | an artist grant or residency programme; 6-month check |
+
+**Payments in more tokens, when IBC goes live on Gno.land mainnet.** Today every price, fee and royalty settles in GNOT.
+Once IBC is live, tokens from other chains arrive on Gno.land as GRC20 vouchers, and Sinopia mints and markets will
+take them: first ATONE and PHOTON over the Gno.land ↔ AtomOne connection, then USDC and ETH from Ethereum over IBC v2
+(`gno-eth-ibc`) and tokens from other IBC chains. Payment lives in the minter and the market, not in the core: a new
+`mint/v2` and `market/v2` (paths core already lists among its platform realms) take a price per phase or listing in
+the chosen token and split it by the same rules (protocol fee, engine author fee, creator payees, royalty). The new
+minter joins through the multisig's `minter.add` op and its ~48 h timelock; core, tokens and art stay unchanged, and
+GNOT keeps working. The same path lets a creator price a drop in a game's token or any other GRC20.
+
+**Built for other projects.** Read APIs other realms import for ownership, art and provenance; partner
+integrations for markets and games through the GRC721 interface and the upload engine; a first visit that needs no
+wallet, from `/try` to the gallery; every action reachable from gnoweb, not only reading.
+
+**For creators.** Engine licences, the engine fee on every sale, a creator royalty of up to 10 % on every resale, and
+the planned grant or residency programme.
+
+**Rhythm and targets.** A tagged release every month and at least two public updates a month. Targets, counting
+addresses outside the team: at three months 50 unique addresses, 500 transactions to Sinopia realms and 20 monthly
+active addresses; at six months 100, 1,500 and 50.
+
+## Infrastructure: Hazen Network Solutions
+
+Sinopia is built and run by [Hazen Network Solutions](https://hazennetworksolutions.com), a validator on Gno.land
+mainnet and AtomOne mainnet.
+- **Own Gno.land mainnet RPC and indexer:** `gnoland-mainnet-rpc.hazennetworksolutions.com` and
+  `gnoland-mainnet-indexer.hazennetworksolutions.com`; the site answers from them when the public nodes do not
+  ([`deploy/chains/gnoland-1.json`](deploy/chains/gnoland-1.json)).
+- **Explorer:** [explorer.hazennetworksolutions.com](https://explorer.hazennetworksolutions.com/gnoland-mainnet/realms/)
+  lists and searches Gno.land realms and packages.
+- **Planned with IBC:** a relayer for the Gno.land ↔ AtomOne path, and our part as a gnoland-1 validator in bringing
+  IBC to mainnet.
 
 ## How it is built
 
@@ -445,31 +495,6 @@ read-only `check`), the same run that brought Sinopia to mainnet; the site follo
 | engine interface | `gno.land/p/nym-sinopia000/sinopia/engine/v2` |
 | SVG allowlist | `gno.land/p/nym-sinopia000/sinopia/safe/v2` |
 | engine adapters | `gno.land/r/nym-sinopia000/sinopia/engines/<name>` |
-
-</details>
-
-## Roadmap
-
-- **drand randomness provider:** built and tested; its keeper is rehearsed first, then Sinopia drops on mainnet take
-  their second value from drand. On mainnet it uses `p/drand/v0` (an upstream pull request) or a copy of it.
-- **Next core release:** the on-chain SVG expansion check and the Low and Info items of the 3 Dec security review.
-- **External audit** of the core.
-- **More engines and artists:** engine authors through the guide and licences in the Studio; collections by more artists.
-- Also next: Pafta and Katman drops on mainnet, and engine reviews by the multisig after their timelock.
-
-Every month ends with a tagged release and public updates.
-
-<details>
-<summary>Monthly plan, December 2026 – March 2027</summary>
-
-| Month | Release | Planned content |
-|---|---|---|
-| December 2026 | mainnet launch (done) | 32 packages, 12 engines, GRC721 tokens, 2/3 multisig and beacon on `gnoland-1`; the first mainnet drop, Ebru; site at sinopia.land |
-| January 2027 | mainnet: fair randomness | drand provider and its keeper; beacon-only results get their own badge; first external engine authors invited through the guide |
-| February 2027 | mainnet: audit and next core | external audit of the core; the next core release with the open Low/Info items |
-| March 2027 | mainnet: creators | engine licences in the Studio for third-party authors; Katman kit loader on the site; Çınar "today" view; collections by external artists |
-
-Dates are a plan, not a promise.
 
 </details>
 
