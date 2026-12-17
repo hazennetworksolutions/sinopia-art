@@ -24,6 +24,9 @@ commits in this repository.
   mainnet engines under their plain names), package paths and roadmap now describe `gnoland-1`. A new note on the
   tokens: every collection is a GRC721 with the creator's royalty inside the token (grc721 royalty extension). The
   rehearsals before mainnet stay in their own section.
+- README: the judges' table links the 30-second no-wallet check; current test counts (1,232 frontend tests in 74
+  files, the Gno suite on gno v1.9.0); 11 generative engines on mainnet; the 16–17 Dec items in "What's new"; Verify
+  names the node that answered when it falls back.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 

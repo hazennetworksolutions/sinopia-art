@@ -26,8 +26,8 @@ open until block 2,358,862 (17–18 Dec 2026), then the reveal with the mainnet 
 
 | Criterion | What to look at | Where |
 |---|---|---|
-| Technical | **live on Gno.land mainnet**: 32 packages under `nym-sinopia000`, 12 engines registered and claimed, GRC721 tokens with royalties, a 2-of-3 admin multisig and the randomness beacon; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,214 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.8.1, the version mainnet runs; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain before mainnet | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
-| User appeal | Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
+| Technical | **live on Gno.land mainnet**: 32 packages under `nym-sinopia000`, 12 engines registered and claimed, GRC721 tokens with royalties, a 2-of-3 admin multisig and the randomness beacon; an immutable core computes every generative image (`core.TokenURI`); **51/51 mutants of the security checks, every one caught by a test** ([mutation testing](#mutation-testing)); 1,232 frontend tests and the Gno suite (109 test files, 157 filetests) green in CI on gno v1.9.0, the version mainnet runs; [what the chain rejects](#what-the-chain-rejects); rehearsals R1–R6 on chain before mainnet | [Technical quality](#technical-quality) · [Tests & rehearsals](#tests--rehearsals) |
+| User appeal | [a 30-second check without a wallet](https://sinopia.land/try/) (the page's render next to the chain's, byte for byte), Studio with chain render, one-transaction Create, Launch and Mint, free mints, a reveal ceremony, a market with royalties, every token also in gnoweb | [Try it](#try-it) · [User appeal](#user-appeal) |
 | Creativity | 11 generative engines live on mainnet, among them a living tree that grows with its token's age and a map cut into 256 sheets | [Engines](#engines) · [Creativity](#creativity) |
 | Docs & demo | demo video recorded on mainnet, one-page architecture, byte-level [seed format](docs/seed-format.md) checked against a live token, engine guide with a starter engine, every stage in the changelog | [Docs & demo](#docs--demo) |
 
@@ -86,7 +86,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Admin | 2/3 multisig `g1auaw6rlz8mxkl2eqqx8cq9zxzlw97n9gckgjn0`, ~48 h timelock on every op, bounded pause ([members](#how-sinopia-drops-work)) | `core.Admin()`, `PendingOps` |
 | Randomness beacon | `g1vf4qzdmexhtmnhs8ergj07mmwwusqdt4gfd2d6`, commits before every sale and reveals after it | Provenance on any token |
 | Fees on chain | create 1 GNOT; protocol 2.5 % of primary and secondary sales; creator royalty ≤ 10 %; engine author fee 0–5 % | `core.Fees()` |
-| Tests | 1,214 frontend tests (70 files); 109 Gno `_test.gno` files + 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155), 124 of them with pinned gas; 51/51 mutants caught | [Tests & rehearsals](#tests--rehearsals) |
+| Tests | 1,232 frontend tests (74 files); 109 Gno `_test.gno` files + 157 filetests (with 5 spike prototypes; `p/` and `r/` alone: 104 and 155), 124 of them with pinned gas; 51/51 mutants caught | [Tests & rehearsals](#tests--rehearsals) |
 | On-chain rehearsals | R1–R6 passed on 27 Nov 2026, before mainnet | [Tests & rehearsals](#tests--rehearsals) |
 | History | built since 31 Oct 2026, every stage dated in the changelog; open source since 3 Dec 2026 and developed in this repository | [CHANGELOG.md](CHANGELOG.md) · [What's new during the hackathon](#whats-new-during-the-hackathon-since-23-nov) |
 
@@ -99,7 +99,8 @@ source ([Fairness & trust model](#fairness--trust-model)).
 1. Open the gallery in gnoweb: https://gno.land/r/nym-sinopia000/sinopia/gallery. The realm renders every collection
    and token with its "How to verify" recipe, straight from chain state.
 2. Open a token on the site and press **Verify assignment**: https://sinopia.land/token/?c=2&t=1
-   Seven checks run in your browser against an independent mainnet node: the final salt, the sealed artwork store and
+   Seven checks run in your browser against an independent mainnet node (if it is down, the next node answers and the
+   panel names it): the final salt, the sealed artwork store and
    its slot table, the permutation key, the token's slot through the Feistel shuffle, the artwork and edition, and the
    file's sha256. Tokens of a revealed generative drop get **Recompute from chain** with eight checks (creator and
    beacon secrets against their commitments, salt, badge, token seed, re-render and artwork hash, engine claimed).
@@ -184,7 +185,7 @@ License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine'
 
 ### Creativity
 
-- 13 generative engines ([Engines](#engines)): risograph portraits, Turkish paper marbling, Anatolian kilims with motif
+- 11 generative engines live on mainnet ([Engines](#engines)): risograph portraits, Turkish paper marbling, Anatolian kilims with motif
   meanings, invented scripts, frescoes caught mid-work, a map cut into 256 sheets whose edges join, and a **living** tree
   that grows with its token's age, follows the chain's seasons and records each transfer as a notch in its bark.
 - *Sinopia* is the red underdrawing beneath a fresco; Giornate draws finished day-patches in pigment, the rest still in
@@ -212,6 +213,10 @@ Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 2
   author; admin handed to the 2/3 multisig in one transaction; the mainnet randomness beacon running; the first mainnet
   drop, Ebru; sinopia.land serves mainnet (site 0.9.26), uploaded artworks shown whole (0.9.27); a demo video recorded
   on mainnet.
+- **16–17 Dec:** a [no-wallet check](https://sinopia.land/try/) where the page and a mainnet node draw the same seed and
+  compare sha256 (0.9.29); the mint page shows the edition as a wall, the engine's samples and a countdown from the
+  block time measured on chain (0.9.28); Verify reads fall back to the next node when one is down (0.9.30); the Gno
+  suite moved to gno v1.9.0 after the mainnet upgrade at block 2,300,801.
 
 - **Site (23–29 Nov):** brand identity, profile page, home showcase, share buttons, reveal reminders (calendar file or
   browser notification), reveal ceremony, a shorter launch step, engine cards, Explore skips drafts.
@@ -356,7 +361,7 @@ bash scripts/gno-test.sh ~/src/gno                                   # every pac
 bash scripts/gno-test.sh ~/src/gno p/art/starter/v1 r/engines/starter  # selected packages
 ```
 
-**Frontend**: 1,214 tests in 70 files (vitest), run on 15 Dec 2026 and in CI on every change to `frontend/`. The site
+**Frontend**: 1,232 tests in 74 files (vitest), run on 17 Dec 2026 and in CI on every change to `frontend/`. The site
 parses real core output from the realms' contract filetests; each engine's TypeScript twin is checked byte for byte
 against the Gno goldens.
 
