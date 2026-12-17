@@ -86,7 +86,7 @@ source ([Fairness & trust model](#fairness--trust-model)).
 | Core version | `sinopia-core/4` | `core.Version()` |
 | Engines | 12 platform engines, registered and claimed by their author (11 generative + 1 upload engine) | Studio; `core.Engines` |
 | Tokens | GRC721 (`gno.land/p/nt/grc721`) with the grc721 royalty extension; `core.Token(cid)`, `core.Royalty(cid)` | gnoweb, any GRC721 reader |
-| Artist storage | per file: on chain (PNG, JPEG, WebP or GIF ≤ 256 KiB; SVG ≤ 16 KiB) or IPFS (CIDv1 + sha256 on chain, ≤ 50 MiB); both can mix in one collection; badge On-chain / IPFS / Mixed | `assets/v1` store records; rehearsal R5 |
+| Artist storage | per file: on chain (PNG, JPEG or WebP ≤ 256 KiB; SVG ≤ 16 KiB) or IPFS (CIDv1 + sha256 on chain; ≤ 50 MiB as UnixFS, ≤ 1 MiB as a raw block); both can mix in one collection; badge On-chain / IPFS / Mixed | `assets/v1` store records; rehearsal R5 |
 | Use on chain | 2 collections: the Ebru drop and Coblyn Alpha Pioneer | `core.CollectionCount()`, `core.Collections(0, 100)` |
 | Admin | 2/3 multisig `g1auaw6rlz8mxkl2eqqx8cq9zxzlw97n9gckgjn0`, ~48 h timelock on every op, bounded pause ([members](#how-sinopia-drops-work)) | `core.Admin()`, `PendingOps` |
 | Randomness beacon | `g1vf4qzdmexhtmnhs8ergj07mmwwusqdt4gfd2d6`, commits before every sale and reveals after it | Provenance on any token |
