@@ -113,6 +113,7 @@ export function TokenView() {
               <div>
                 <ShareButtons
                   path={`/token/?c=${c.id}&t=${tid}`}
+                  cardPath={c.state === "final" ? `/s/${c.id}/${tid}/` : undefined}
                   text={`${c.name} #${tid} on Sinopia: ${shareTagline(c)}`}
                 />
               </div>

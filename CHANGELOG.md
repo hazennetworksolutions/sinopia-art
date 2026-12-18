@@ -9,6 +9,13 @@ commits in this repository.
 
 ## Unreleased
 
+### Added
+
+- Share cards: the build writes `/s/<cid>/<tid>/` for every token of a Final collection, a page whose X / Open Graph
+  preview is the token's own artwork (`core.TokenURI`, 1200x630 `card.png`) and title with its rarity, and which
+  sends the visitor on to the token page. "Share on X" and "Copy link" use it once a HEAD request finds it, and the
+  token URL otherwise. The share text no longer names a second site, so the post's preview is Sinopia's.
+
 ### Tests
 
 - The Gno suite runs on gno v1.9.0, the version Gno.land mainnet runs since block 2,300,801. 70 gas goldens moved by
