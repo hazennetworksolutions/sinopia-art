@@ -35,6 +35,8 @@ commits in this repository.
   live on Gno.land mainnet, plans for other projects, monthly rhythm and usage targets; a new infrastructure section.
 - README roadmap: a shared commit–reveal and seed package (February), an on-chain verification package for realms
   (April), a "living engines" kit in Engine SDK v2 (June) and an optional vault mode in the next core.
+- README: the Ebru reveal (18 Dec 2026): Final 2/2, 26 sheets and their rarities, both reveal transactions, a link to
+  verify a token; the "Try it" mint step points to the live drop.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
 

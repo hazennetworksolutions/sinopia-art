@@ -12,8 +12,10 @@
 [`gno.land/r/nym-sinopia000/sinopia/core`](https://gno.land/r/nym-sinopia000/sinopia/core) · 32 packages · 12 engines
 registered and claimed · GRC721 tokens with royalties · 2-of-3 admin multisig · mainnet randomness beacon · Apache-2.0
 
-**Mainnet drop: [Ebru](https://sinopia.land/mint/?c=1)**, 64 sheets of marbled paper, free mint, up to 2 per wallet,
-open until block 2,358,862 (17–18 Dec 2026), then the reveal with the mainnet beacon.
+**Mainnet drop: [Ebru](https://sinopia.land/collection/?c=1)**, revealed on 18 Dec 2026: 26 sheets of marbled paper
+minted (7 collectors outside the team), Final 2/2 with the mainnet beacon, 13 Common, 6 Uncommon, 5 Rare and
+2 Legendary. [Verify an Ebru token](https://sinopia.land/token/?c=1&t=6) (Recompute from chain, eight checks) or open
+the collection in [gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/1).
 
 - **Artists:** write an engine once and earn 0–5 % on every sale of every collection made with it, or upload their own
   artwork as a collection. **The artist picks the storage for each file:** fully on chain (permanent, nothing to host)
@@ -40,7 +42,7 @@ open until block 2,358,862 (17–18 Dec 2026), then the reveal with the mainnet 
 
 | cid | Collection | Engine | Kind | Open |
 |---|---|---|---|---|
-| 1 | Ebru (the first mainnet drop) | `ebru` | 64 sheets, free mint, commit–reveal with the mainnet beacon | [mint](https://sinopia.land/mint/?c=1) · [gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/1) |
+| 1 | Ebru (the first mainnet drop) | `ebru` | 26 of 64 sheets minted, free; revealed 18 Dec 2026, Final 2/2 with the mainnet beacon | [site](https://sinopia.land/collection/?c=1) · [gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/1) |
 | 2 | Coblyn Alpha Pioneer | `upload` | an open edition of 7 by the Coblyn game, stored on chain | [site](https://sinopia.land/collection/?c=2) · [gnoweb](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2) |
 
 An engine is a Gno package that turns a seed into an SVG; a node runs it (`core.TokenURI`), so a generative token's
@@ -117,8 +119,9 @@ source ([Fairness & trust model](#fairness--trust-model)).
 **With a wallet (mint, create, reveal):**
 1. Install [Adena](https://www.adena.app) (desktop Chrome extension); on connect the site offers to add/switch it to
    `gnoland-1`.
-2. **Mint Ebru** at https://sinopia.land/mint/?c=1 while the sale is open: the price is 0; a first mint pays the
-   storage deposit and the network fee (about 0.45 GNOT), shown in the cost box before you sign.
+2. **Mint** from the live drop at https://sinopia.land/mint/ when a sale is open: a first mint pays the storage
+   deposit and the network fee, shown in the cost box before you sign. (Ebru's sale closed at block 2,358,862 and was
+   revealed on 18 Dec 2026.)
 3. **Create your own collection:** Site → **Create** → Kind **Upload** → add your files, seal the set, name the
    collection, set a supply → **Create** → **Launch the sale** (1 tx). Creating costs the 1 GNOT create fee plus the
    storage deposit. Keep the secret file the wizard gives you. Sinopia's own engines are signature (closed) engines whose
@@ -162,6 +165,8 @@ License: code under Apache-2.0 ([LICENSE](LICENSE)); artworks under each engine'
   | 2/3 multisig: `AcceptAdmin` + add minter (one tx) | 2299403 | `YZMM7D/7yecKaWR2kK3bKEijIs9+rUyRDRkeNdEbeCw=` | — |
   | Ebru drop: `mint.Create` | 2300265 | `CnJuxSDlaThhOCED4vWSGyu97E+baOkzezlzFVTJmms=` | 33.4M |
   | Ebru drop: `mint.Launch` with the creator's commitment | 2300269 | `fNXPlLKjAGBsYdDmSN7vJB5NKtNkGdUzIdzaSKEBflc=` | 19.7M |
+  | Ebru reveal: `core.RevealCreatorSecret` | 2365666 | `r7ak+u3XCUfeDL9TxnDKnIrBLlbSQbOTwBEgaYzrGqg=` | 15.6M |
+  | Ebru reveal: `core.RevealBeaconSecret` by the beacon → Final 2/2 | 2365674 | `tv7WuteNSc8INEmUrjZph3/0+GEXy742zRiZ/isEqiU=` | 16.1M |
 
 - **Immutable core, replaceable edges.** `core` (ledger, GRC721 tokens with the grc721 royalty extension, commit–reveal, engine registry, fees, admin
   timelock) imports no mutable realm; minter, reader and gallery can be replaced without touching tokens.
@@ -224,6 +229,8 @@ Sinopia started on 31 Oct 2026 in a private repository (22 commits there since 2
   compare sha256 (0.9.29); the mint page shows the edition as a wall, the engine's samples and a countdown from the
   block time measured on chain (0.9.28); Verify reads fall back to the next node when one is down (0.9.30); the Gno
   suite moved to gno v1.9.0 after the mainnet upgrade at block 2,300,801.
+- **18 Dec:** Ebru revealed on mainnet. The creator's secret at block 2,365,666, the beacon's at 2,365,674, and the
+  collection went Final 2/2: 26 sheets, 13 Common, 6 Uncommon, 5 Rare, 2 Legendary, every one recomputable from chain.
 
 - **Site (23–29 Nov):** brand identity, profile page, home showcase, share buttons, reveal reminders (calendar file or
   browser notification), reveal ceremony, a shorter launch step, engine cards, Explore skips drafts.
