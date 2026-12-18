@@ -9,13 +9,6 @@ commits in this repository.
 
 ## Unreleased
 
-### Added
-
-- Share cards: the build writes `/s/<cid>/<tid>/` for every token of a Final collection, a page whose X / Open Graph
-  preview is the token's own artwork (`core.TokenURI`, 1200x630 `card.png`) and title with its rarity, and which
-  sends the visitor on to the token page. "Share on X" and "Copy link" use it once a HEAD request finds it, and the
-  token URL otherwise. The share text no longer names a second site, so the post's preview is Sinopia's.
-
 ### Tests
 
 - The Gno suite runs on gno v1.9.0, the version Gno.land mainnet runs since block 2,300,801. 70 gas goldens moved by
@@ -46,6 +39,16 @@ commits in this repository.
   verify a token; the "Try it" mint step points to the live drop.
 - Docs: `docs/architecture.md` and `docs/engines/README.md` give the mainnet paths first (`nym-sinopia000`), the
   Onyx testnet paths after them.
+
+## Site 0.9.31 (18 December 2026)
+
+- Share cards: the build writes `/s/<cid>/<tid>/` for every token of a Final collection, a page whose X / Open Graph
+  preview is the token's own artwork (`core.TokenURI`, 1200x630 `card.png`) and title with its rarity, and which
+  sends the visitor on to the token page. "Share on X" and "Copy link" use it once a HEAD request finds it, and the
+  token URL otherwise. The share text no longer names a second site, so the post's preview is Sinopia's.
+- Rarity in colour: the collection gallery and the token's trait table show an engine's rarity tier in its own
+  colour (Common grey, Uncommon gold, Rare red, Legendary and Mythic in bold), from the theme's colours, so both
+  themes read.
 
 ## Site 0.9.30 (17 December 2026)
 

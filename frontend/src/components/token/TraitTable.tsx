@@ -3,7 +3,7 @@
 import { pct } from "@/chain/format";
 import type { Trait, TraitDistribution } from "@/chain/schemas";
 import { SafeText } from "../SafeText";
-import { TierChip, type TierSource } from "../TierChip";
+import { rarityTone, TierChip, type TierSource } from "../TierChip";
 
 /**
  * `tierSource` marks who decided the tier / rarity row (design §8): "creator"
@@ -33,7 +33,9 @@ export function TraitTable({ traits, counts, tierSource }: { traits: Trait[]; co
                 <SafeText value={t.trait_type} />
               </th>
               <td className="py-2 pr-3">
-                <SafeText value={t.value} />
+                <span className={(tierSource === "engine" && t.trait_type === "Rarity" && rarityTone(t.value)) || undefined}>
+                  <SafeText value={t.value} />
+                </span>
                 {tierSource && t.trait_type === (tierSource === "creator" ? "Tier" : "Rarity") && (
                   <span className="ml-2 align-middle">
                     <TierChip source={tierSource} compact />
